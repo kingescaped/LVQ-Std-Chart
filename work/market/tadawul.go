@@ -438,7 +438,7 @@ func TadawulList(ctx context.Context, c *http.Client) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "OpenBar")
+	req.Header.Set("User-Agent", "LVQ-Std-Chart")
 	body, err := send(c, req)
 	if err != nil {
 		return nil, fmt.Errorf("tadawul list: %w", err)

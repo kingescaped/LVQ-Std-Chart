@@ -108,7 +108,7 @@ func (t *TqSdk) chartID() string {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	t.charts++
-	return "openbar" + strconv.Itoa(t.charts)
+	return "lvqstdchart" + strconv.Itoa(t.charts)
 }
 
 func dialTq(ctx context.Context, client *http.Client, user, pass string) (*tqConn, error) {

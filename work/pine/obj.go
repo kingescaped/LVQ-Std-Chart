@@ -757,7 +757,7 @@ func (c *compiler) objCall(kind, name string, recv *cx, raw []argv, t token) (cx
 		meth, ok := objMethods[k][name]
 		if !ok {
 			if !objIgnored[fn] {
-				c.warn(t, "OpenBar 还不支持 %s，会被跳过", fn)
+				c.warn(t, "LVQ Std Chart 还不支持 %s，会被跳过", fn)
 			}
 			return naX, nil
 		}
@@ -802,7 +802,7 @@ func (c *compiler) objCall(kind, name string, recv *cx, raw []argv, t token) (cx
 		}
 		o := objArgs{params, a}
 		if !o.fits() {
-			c.warn(t, "OpenBar 画不了这个 %s（参数的写法还不支持），会被跳过", fn)
+			c.warn(t, "LVQ Std Chart 画不了这个 %s（参数的写法还不支持），会被跳过", fn)
 			return naX, nil
 		}
 		built = append(built, meth.build(c, o, pts))
@@ -1271,7 +1271,7 @@ func (c *compiler) pointCall(name string, raw []argv, t token) (cx, error) {
 	params := map[string][]string{"new": {"time", "index", "price"}, "now": {"price"}, "from_index": {"index", "price"},
 		"from_time": {"time", "price"}, "copy": {"id"}}[name]
 	if params == nil {
-		c.warn(t, "OpenBar 还不支持 %s，会被跳过", "chart.point."+name)
+		c.warn(t, "LVQ Std Chart 还不支持 %s，会被跳过", "chart.point."+name)
 		return naX, nil
 	}
 	a, err := bindArgs("chart.point."+name, t, raw, params)

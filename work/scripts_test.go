@@ -34,7 +34,7 @@ plot(h)`},
 		{"rsi", []float64{14}, `indicator("x")
 plot(ta.rsi(close, 14))`},
 		{"kdj", []float64{9, 3, 3}, `indicator("x")
-// TradingView's KDJ script, as OpenBar's Go has it
+// TradingView's KDJ script, as LVQ Std Chart's Go has it
 ilong = 9
 isig = 3
 bcwsma(s, l, m) =>

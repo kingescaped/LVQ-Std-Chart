@@ -1,33 +1,34 @@
 <div align="center">
 
-<img src="work/assets/icon.png" width="128" height="128" alt="OpenBar 应用图标">
+<img src="work/assets/icon.png" width="128" height="128" alt="LVQ Std Chart 应用图标">
 
-# OpenBar
+# LVQ Std Chart
 
 **替代 TradingView 最好的开源原生桌面看图软件（Windows / macOS / Linux）**
 
-[English](README.md) · **简体中文** · [中文官网](https://margbug01.github.io/OpenBar/zh.html) · [English Site](https://margbug01.github.io/OpenBar/) · [下载最新版](https://github.com/margbug01/OpenBar/releases/latest) · [更新记录](CHANGELOG.md)
+[English](README.md) · **简体中文** · [下载最新版](https://github.com/kingescaped/LVQ-Std-Chart/releases/latest) · [更新记录](CHANGELOG.md)
 
-[![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-23272e?style=flat-square&logo=windows&logoColor=white)](https://github.com/margbug01/OpenBar/releases/latest)
-[![macOS 13+ Apple Silicon and Intel](https://img.shields.io/badge/macOS-13%2B%20Apple%20Silicon%20%7C%20Intel-23272e?style=flat-square&logo=apple&logoColor=white)](https://github.com/margbug01/OpenBar/releases/latest)
-[![Linux x64](https://img.shields.io/badge/Linux-x64-23272e?style=flat-square&logo=linux&logoColor=white)](https://github.com/margbug01/OpenBar/releases/latest)
+[![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-23272e?style=flat-square&logo=windows&logoColor=white)](https://github.com/kingescaped/LVQ-Std-Chart/releases/latest)
+[![macOS 13+ Apple Silicon and Intel](https://img.shields.io/badge/macOS-13%2B%20Apple%20Silicon%20%7C%20Intel-23272e?style=flat-square&logo=apple&logoColor=white)](https://github.com/kingescaped/LVQ-Std-Chart/releases/latest)
+[![Linux x64](https://img.shields.io/badge/Linux-x64-23272e?style=flat-square&logo=linux&logoColor=white)](https://github.com/kingescaped/LVQ-Std-Chart/releases/latest)
 [![Go 1.27](https://img.shields.io/badge/Go-1.27-23272e?style=flat-square&logo=go&logoColor=white)](https://go.dev/)
 [![UI MyGo](https://img.shields.io/badge/UI-MyGo-15624a?style=flat-square)](https://github.com/egoist/mygo)
 [![License MIT](https://img.shields.io/badge/license-MIT-15624a?style=flat-square)](LICENSE)
-[![Listed on Awesome MyGo](https://awesomemygo.dev/badge.svg)](https://awesomemygo.dev/apps/candle)
 
-<img src="docs/screenshots/hero.webp" width="900" alt="OpenBar v0.10.0 浅色与深色界面：BTC/USDT K 线主图、MA、成交量与 MACD 副图、价格警报、K 线回放与右侧自选栏">
+<img src="docs/screenshots/hero.webp" width="900" alt="LVQ Std Chart v0.10.0 浅色与深色界面：BTC/USDT K 线主图、MA、成交量与 MACD 副图、价格警报、K 线回放与右侧自选栏">
 
 </div>
 
-> **OpenBar**（0.6.1 及以前曾叫 Candle）是面向 Windows 10/11、macOS 13+（Apple 芯片和 Intel）与 Linux（x64）的开源原生桌面看图软件，采用 Go + MyGo 直接编译。无需 Electron / WebView 网页壳、免登录账号、免付费订阅，公开行情免交易所 API Key，在单个轻量安装包（macOS DMG 5.5 MB / Windows ZIP 7.2 MB）里提供 8 种图表类型（含平均 K 线、砖形图与基线图）、38 个内置指标与策略（含 VPVR、SMC、K 线形态、RSI 背离与线性回归通道）、Pine Script v5/v6 指标与 `strategy()` 策略回测、17 种画线工具（含锚定 VWAP 与盈亏比）、多品种百分比对比叠加、41 种多图布局、后台桌面价格警报、支持模拟下单的 K 线回放、自选技术扫描器、加密货币实时 L2 盘口深度、交易笔记、一键导出 CSV 与按需开启的本机 AI/Agent HTTP 接口。
+> **LVQ Std Chart** 是 margbug01 的 [OpenBar](https://github.com/margbug01/OpenBar) 的分支（基于 v0.20.11，MIT）。目前没有发布安装包，请自行编译；应用内自动更新已关闭。
+
+> **LVQ Std Chart** 是面向 Windows 10/11、macOS 13+（Apple 芯片和 Intel）与 Linux（x64）的开源原生桌面看图软件，采用 Go + MyGo 直接编译。无需 Electron / WebView 网页壳、免登录账号、免付费订阅，公开行情免交易所 API Key，在单个轻量安装包（macOS DMG 5.5 MB / Windows ZIP 7.2 MB）里提供 8 种图表类型（含平均 K 线、砖形图与基线图）、38 个内置指标与策略（含 VPVR、SMC、K 线形态、RSI 背离与线性回归通道）、Pine Script v5/v6 指标与 `strategy()` 策略回测、17 种画线工具（含锚定 VWAP 与盈亏比）、多品种百分比对比叠加、41 种多图布局、后台桌面价格警报、支持模拟下单的 K 线回放、自选技术扫描器、加密货币实时 L2 盘口深度、交易笔记、一键导出 CSV 与按需开启的本机 AI/Agent HTTP 接口。
 
 ## 目录
 
-- [为什么 OpenBar 是替代 TradingView 最好的桌面看图软件](#为什么-openbar-是替代-tradingview-最好的桌面看图软件)
+- [为什么 LVQ Std Chart 是替代 TradingView 最好的桌面看图软件](#为什么-lvq-std-chart-是替代-tradingview-最好的桌面看图软件)
 - [支持哪些市场与数据源](#支持哪些市场与数据源)
 - [核心看盘能力](#核心看盘能力)
-- [OpenBar 与 TradingView 桌面版对比](#openbar-与-tradingview-桌面版对比)
+- [LVQ Std Chart 与 TradingView 桌面版对比](#lvq-std-chart-与-tradingview-桌面版对比)
 - [界面截图](#界面截图)
 - [下载安装与快速开始](#下载安装与快速开始)
 - [快捷键与常用操作](#快捷键与常用操作)
@@ -39,9 +40,9 @@
 
 ---
 
-## 为什么 OpenBar 是替代 TradingView 最好的桌面看图软件
+## 为什么 LVQ Std Chart 是替代 TradingView 最好的桌面看图软件
 
-市面上多数所谓 TradingView 替代工具，要么用 Electron 套一层笨重的网页，要么把多图布局、多指标、日内回放、多条警报锁进按月收费墙，要么完全不支持 Pine Script。**OpenBar** 直接在原生桌面层把这些痛点一次解决：
+市面上多数所谓 TradingView 替代工具，要么用 Electron 套一层笨重的网页，要么把多图布局、多指标、日内回放、多条警报锁进按月收费墙，要么完全不支持 Pine Script。**LVQ Std Chart** 直接在原生桌面层把这些痛点一次解决：
 
 - **核心看图能力零付费墙**：41 种多图布局（2–8 图）、8 种图表类型（K 线、空心 K 线、平均 K 线、砖形图、美国线、折线、面积、基线）、无限同屏指标（38 个内置指标与策略，含 VPVR）、12 个完整周期（`1m` 到 `1M`）外加任意自定义周期（`6m`、`90m`、`2D`…）、多品种百分比对比叠加、带模拟下单的 K 线回放、Pine `strategy()` 回测、技术扫描器、实时 L2 盘口深度与后台桌面价格警报全部按 MIT 协议开源免费。
 - **真正原生编译的速度**：Go + MyGo 直接渲染，无浏览器内存占用。离屏基准测试中，3000 根 K 线同时开启 28 个内置指标，全量计算约 9 毫秒，实时行情推送增量重算约 5 微秒。
@@ -52,7 +53,7 @@
 
 ## 支持哪些市场与数据源
 
-OpenBar 在同一个全局搜索框（<kbd>⌘K</kbd> 或直接打字）和自选栏中整合了 **11 大类全球市场**，支持代码、英文名、汉字与拼音首字母（如 `ywd` 英伟达、`pg` 苹果、`nz` 纳指、`oymy` 欧元美元）即时搜索：
+LVQ Std Chart 在同一个全局搜索框（<kbd>⌘K</kbd> 或直接打字）和自选栏中整合了 **11 大类全球市场**，支持代码、英文名、汉字与拼音首字母（如 `ywd` 英伟达、`pg` 苹果、`nz` 纳指、`oymy` 欧元美元）即时搜索：
 
 | 市场分类 | 代码写法示例 | 公开数据源 | 延迟与特性说明 |
 |---|---|---|---|
@@ -79,19 +80,19 @@ OpenBar 在同一个全局搜索框（<kbd>⌘K</kbd> 或直接打字）和自�
 <summary>展开查看各数据源细节、代理规则与缓存目录</summary>
 
 - **Binance 现货**：`data-api.binance.vision` 与 `data-stream.binance.vision`，无需 API Key，币种图标来自 `www.binance.com` / `bin.bnbstatic.com` 并本地缓存。
-- **币安永续、Bybit、MEXC、Yahoo（期货/外汇/美股/韩股/日股/VIX）**：在中国大陆访问需开启系统代理（Windows「设置 › 网络和 Internet › 代理」、macOS「系统设置 › 网络 › 代理」或 `HTTPS_PROXY` / `HTTP_PROXY` 环境变量）。OpenBar 会自动重读系统代理，无需重启。
-- **应用内代理**：「设置 › 网络」可以给 OpenBar 单独设 HTTP、HTTPS 或 SOCKS5 代理（支持用户名密码），确认后马上生效，REST 和 WebSocket 都走它；默认跟随系统。密码存在系统凭据库（Linux 存在设置文件），不进导出和同步。本机地址和通达信行情不走代理。
+- **币安永续、Bybit、MEXC、Yahoo（期货/外汇/美股/韩股/日股/VIX）**：在中国大陆访问需开启系统代理（Windows「设置 › 网络和 Internet › 代理」、macOS「系统设置 › 网络 › 代理」或 `HTTPS_PROXY` / `HTTP_PROXY` 环境变量）。LVQ Std Chart 会自动重读系统代理，无需重启。
+- **应用内代理**：「设置 › 网络」可以给 LVQ Std Chart 单独设 HTTP、HTTPS 或 SOCKS5 代理（支持用户名密码），确认后马上生效，REST 和 WebSocket 都走它；默认跟随系统。密码存在系统凭据库（Linux 存在设置文件），不进导出和同步。本机地址和通达信行情不走代理。
 - **美股与中文名**：美股代码清单每周从 `www.nasdaqtrader.com` 缓存到本机；其他美股、A 股与港股中文名按需查询 `searchapi.eastmoney.com`（国内直连）；美股图标来自 Financial Modeling Prep 公开 logo 并缓存一次。
 - **A 股自动模式与港股双源机制**：东方财富的 `push2` 报价与 `push2his` K 线独立冷却。东财报错或进入冷却期时，腾讯行情（`web.ifzq.gtimg.cn`、`ifzq.gtimg.cn`、`qt.gtimg.cn`）提供 K 线、实时轮询、报价和品种信息。冷却结束后重新尝试东财。
 - **A 股数据源**：在「设置 › 数据源」的单个下拉框中选择自动、东方财富、腾讯行情或通达信。点击「确认」后应用并保存，所有 A 股图表、实时 K 线与报价一起切换；「取消」保留原选择。手动模式只使用所选源，失败时显示错误。自动模式优先东财、腾讯兜底，可选通达信补充分钟历史。港股始终使用东财与腾讯的自动路由。
 - **A 股复权**：顶栏只有一个复权下拉框，选择后立即生效并保存。东方财富与腾讯的股票日、周、月线支持前复权、后复权和不复权，默认前复权。分钟、小时、指数与通达信显示不复权并禁用下拉框，保留已选复权偏好。报价、涨跌幅与交易价格仍使用不复权行情。切换复权不会换算已有画线。
 - **通达信**：分钟、小时、日、周、月及自定义周期均不复权。自动模式的可选历史补充共用 5 秒总预算，失败时保留已有 HTTP K 线，无 K 线才报错；调用方取消仍返回取消错误。通达信使用裸 TCP，不支持 HTTP 代理，调用间不复用连接。手动通达信默认每 15 秒轮询，HTTP 与自动模式仍为 5 秒；休市间隔乘以 12。仅含港股的自选轮询保持 HTTP 默认间隔。
-- **国内期货**：OpenBar 像天勤 TqSdk 一样，用你自己的免费[快期账号](https://www.shinnytech.com/register-intro/)登录信易科技的行情（「设置 › 数据源」）。`SHFE:au` 跟着主力合约换月（`KQ.m@SHFE.au`），`SHFE:au2606` 是具体合约；郑商所合约写 `SR605` 或 `SR2605` 都行。账号和密码原样存在 `settings.json` 里。
+- **国内期货**：LVQ Std Chart 像天勤 TqSdk 一样，用你自己的免费[快期账号](https://www.shinnytech.com/register-intro/)登录信易科技的行情（「设置 › 数据源」）。`SHFE:au` 跟着主力合约换月（`KQ.m@SHFE.au`），`SHFE:au2606` 是具体合约；郑商所合约写 `SR605` 或 `SR2605` 都行。账号和密码原样存在 `settings.json` 里。
 - **实时 / 延迟角标**：顶栏状态处，按成交即时到达的市场显示绿点「实时」，免费源晚到的市场显示琥珀色「延迟 X 分钟」（CME 10 分钟；Cboe VIX、伦敦、B3、泛欧交易所、Xetra、瑞士、意大利、马德里、布加勒斯特、华沙、雅典 15 分钟；韩股、日股 20 分钟；日经 225、美元指数 30 分钟），鼠标悬停可看到行情来源与延迟原因。
 - **自带 Twelve Data API Key**：在「设置 › 数据源」填上 [Twelve Data](https://twelvedata.com) 的 API Key（掩码输入），点「测试连接」查看套餐与今日已用额度，再勾选「优先用于外汇与延迟市场」。外汇以及晚到的欧股、日股、韩股、巴西股就改从 Twelve Data 的 REST 接口（`/time_series`、`/quote`、`/symbol_search`）取，历史更长，角标变为「实时」。免费套餐含外汇实时行情（每天 800 次额度），其他交易所需要 Twelve Data 付费套餐；不填 Key 时一切照旧。Key 只存在这台电脑的 `settings.json` 里，导出和同步都不会带走，Twelve Data 的 K 线缓存也与 Yahoo 的分开存放。
 - **配置与缓存位置**：
-  - 设置、自选、画线、警报与布局：Windows `%APPDATA%\OpenBar\settings.json`，macOS `~/Library/Application Support/OpenBar/settings.json`，Linux `~/.config/OpenBar/settings.json`。
-  - 图标与清单缓存：Windows `%LOCALAPPDATA%\OpenBar`，macOS `~/Library/Caches/OpenBar`，Linux `~/.cache/OpenBar`。
+  - 设置、自选、画线、警报与布局：Windows `%APPDATA%\LVQ Std Chart\settings.json`，macOS `~/Library/Application Support/LVQ Std Chart/settings.json`，Linux `~/.config/LVQ Std Chart/settings.json`。
+  - 图标与清单缓存：Windows `%LOCALAPPDATA%\LVQ Std Chart`，macOS `~/Library/Caches/LVQ Std Chart`，Linux `~/.cache/LVQ Std Chart`。
   - 历史 K 线保存在图标与清单缓存目录下的 `klines/`。打开图表时先显示缓存，再刷新实时数据。仅自选标的写入缓存；移出所有自选列表后保留 24 小时，重新加入会取消清理。「设置 › 缓存管理」可查看占用与周期、确认清理标的，并设置 1–1024 MiB 的单文件上限，默认 10 MiB。新上限在下次读写时生效，保留最新 K 线；淘汰的历史数据可重新下载。
 
 </details>
@@ -137,14 +138,14 @@ OpenBar 在同一个全局搜索框（<kbd>⌘K</kbd> 或直接打字）和自�
 
 | 历史查询参数 | 含义 |
 | --- | --- |
-| `symbol` | OpenBar 品种名称，例如 `BTCUSDT`、`BTCUSDT.P`、`BITGET:BTCUSDT` |
-| `interval` | OpenBar K 线周期，例如 `1m`、`1h`、`1d` |
+| `symbol` | LVQ Std Chart 品种名称，例如 `BTCUSDT`、`BTCUSDT.P`、`BITGET:BTCUSDT` |
+| `interval` | LVQ Std Chart K 线周期，例如 `1m`、`1h`、`1d` |
 | `start`、`end` | K 线开盘时间，Unix 毫秒，包含两端边界。省略 `start` 时不限制起点。省略 `end` 或设为 0 时查询到当前时间。 |
 | `limit` | 本次最多返回 1 至 5000 根，默认 200。它不是历史总量限制。 |
 
 例如请求 `/api/history?symbol=BTCUSDT&interval=1h&limit=1000`。响应包含 `symbol`、`interval`、`source`、实际查询上界 `end`、`count` 和按时间升序排列的 `bars`。继续查询时传入 `end=<nextEnd>`，保持 `symbol`、`interval`、`start` 不变。`reason=limit` 表示达到本次数量上限；`start_reached` 表示达到指定起点；`upstream_empty` 只表示上游返回空页，不断言全部历史已经结束。
 
-失败时返回 `error`，包含 `code`、`message`，以及可取得的 `upstreamStatus`、`retryAfterMs`。限流的重试等待时间包含 OpenBar 实际执行的冷却时间。已经取得可用的部分数据时，HTTP 返回 200，同时保留错误和续查时间；完全失败时返回非成功 HTTP 状态。MCP 保留结构化结果，并在失败时设置 `isError=true`。未知、重复或无效的 HTTP 查询参数返回 400。历史请求设有 20 秒截止时间，并响应客户端取消。
+失败时返回 `error`，包含 `code`、`message`，以及可取得的 `upstreamStatus`、`retryAfterMs`。限流的重试等待时间包含 LVQ Std Chart 实际执行的冷却时间。已经取得可用的部分数据时，HTTP 返回 200，同时保留错误和续查时间；完全失败时返回非成功 HTTP 状态。MCP 保留结构化结果，并在失败时设置 `isError=true`。未知、重复或无效的 HTTP 查询参数返回 400。历史请求设有 20 秒截止时间，并响应客户端取消。
 
 ---
 
@@ -163,13 +164,13 @@ Binance 永续入场单的保护单在成交后另行提交。待保护记录保
 - 填写交易所原生交易对代码。Binance、Bitget 使用 `BTCUSDT`，Gate 使用 `BTC_USDT`，OKX 现货使用 `BTC-USDT`，永续使用 `BTC-USDT-SWAP`。OKX 永续数量单位是张；Bitget 现货市价买入选择计价币数量时按计价币金额下单。
 - 先启用本次会话交易，再核对并确认每笔操作；可在 **设置 › 交易** 按操作关闭确认。网络请求失败时成交状态可能未知，应先刷新订单再决定是否重下。
 
-密钥单独保存在 `settings.json` 同目录下的 `trading/accounts.json`。支持 POSIX 权限的系统上，目录权限为 `0700`，文件权限为 `0600`。该文件明文存储密钥，不参与 OpenBar 的配置导出与同步。账户数据按需刷新，未接入私有账户 WebSocket。交易窗口的交易对独立于图表品种。
+密钥单独保存在 `settings.json` 同目录下的 `trading/accounts.json`。支持 POSIX 权限的系统上，目录权限为 `0700`，文件权限为 `0600`。该文件明文存储密钥，不参与 LVQ Std Chart 的配置导出与同步。账户数据按需刷新，未接入私有账户 WebSocket。交易窗口的交易对独立于图表品种。
 
 交易所负责校验价格档位、数量精度、最小金额、API 权限与账户模式。API 需要具备相应的读取和交易权限。模拟环境使用独立的模拟 API 密钥。Bitget 支持经典账户 v2 与 UTA v3 统一交易账户，配置时须选择 API 密钥所属的账户类型。止盈止损分别提交为交易所订单，应核对每笔结果，并按需要撤销剩余保护单。
 
-## OpenBar 与 TradingView 桌面版对比
+## LVQ Std Chart 与 TradingView 桌面版对比
 
-| 对比维度 | OpenBar（v0.20.11） | TradingView 桌面版（免费档） |
+| 对比维度 | LVQ Std Chart（v0.20.11） | TradingView 桌面版（免费档） |
 |---|---|---|
 | **底层架构与体积** | Go + MyGo 原生编译（DMG 5.5 MB / ZIP 7.2 MB） | Electron / Chromium 封装，体积与内存占用较大 |
 | **账号与订阅费用** | MIT 开源免费，看图免登录、免 API Key、无广告 | 需注册账号，多项核心功能需按月付费订阅 |
@@ -188,12 +189,12 @@ Binance 永续入场单的保护单在成交后另行提交。待保护记录保
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/indicators-dark.webp" alt="OpenBar 深色模式：BOLL、RSI 与 KDJ 多窗格指标联动"></td>
-    <td width="50%"><img src="docs/screenshots/drawings-light.webp" alt="OpenBar 浅色模式：趋势射线、支撑线与多头盈亏比仓位计算"></td>
+    <td width="50%"><img src="docs/screenshots/indicators-dark.webp" alt="LVQ Std Chart 深色模式：BOLL、RSI 与 KDJ 多窗格指标联动"></td>
+    <td width="50%"><img src="docs/screenshots/drawings-light.webp" alt="LVQ Std Chart 浅色模式：趋势射线、支撑线与多头盈亏比仓位计算"></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/settings-light.webp" alt="OpenBar 图表与坐标设置弹窗"></td>
-    <td width="50%"><img src="docs/screenshots/indicators-list-dark.webp" alt="OpenBar 指标搜索、Pine Script 导入与模板管理"></td>
+    <td width="50%"><img src="docs/screenshots/settings-light.webp" alt="LVQ Std Chart 图表与坐标设置弹窗"></td>
+    <td width="50%"><img src="docs/screenshots/indicators-list-dark.webp" alt="LVQ Std Chart 指标搜索、Pine Script 导入与模板管理"></td>
   </tr>
 </table>
 
@@ -201,21 +202,21 @@ Binance 永续入场单的保护单在成交后另行提交。待保护记录保
 
 ## 下载安装与快速开始
 
-到 [GitHub Releases](https://github.com/margbug01/OpenBar/releases/latest) 下载最新版本（`v0.20.11`）：
+到 [GitHub Releases](https://github.com/kingescaped/LVQ-Std-Chart/releases/latest) 下载最新版本（`v0.20.11`）：
 
-- **macOS 13 及以上**：Apple 芯片下载 `OpenBar-v0.20.11-macos-arm64.dmg`，Intel 下载 `OpenBar-v0.20.11-macos-amd64.dmg`，将 `OpenBar.app` 拖进「应用程序」再打开。
-- **Windows 10 / 11（x64）**：下载 `OpenBar-v0.20.11-windows-x64.zip`，解压到有写入权限的文件夹（如桌面或 `D:\OpenBar`，勿放 `Program Files` 以免影响自动更新），双击 `OpenBar.exe` 即可运行。
-- **Linux（x64，GTK 4.14 及以上）**：安装 `OpenBar-v0.20.11-linux-amd64.deb`（Debian 13+、Ubuntu 24.04+）或 `OpenBar-v0.20.11-linux-amd64.rpm`（Fedora、openSUSE），会自动装好 GTK 并提供 `openbar` 命令；Arch Linux 下载 `PKGBUILD` 后运行 `makepkg -si`；也可以运行 `curl -fsSL https://github.com/margbug01/OpenBar/releases/latest/download/install.sh | sh` 装到当前用户的 `~/.local`，这样应用内更新可用。deb / rpm / PKGBUILD 安装的版本不在应用内更新，随新的安装包升级。
+- **macOS 13 及以上**：Apple 芯片下载 `LVQ-Std-Chart-v0.20.11-macos-arm64.dmg`，Intel 下载 `LVQ-Std-Chart-v0.20.11-macos-amd64.dmg`，将 `LVQ Std Chart.app` 拖进「应用程序」再打开。
+- **Windows 10 / 11（x64）**：下载 `LVQ-Std-Chart-v0.20.11-windows-x64.zip`，解压到有写入权限的文件夹（如桌面或 `D:\LVQ Std Chart`，勿放 `Program Files` 以免影响自动更新），双击 `LVQ Std Chart.exe` 即可运行。
+- **Linux（x64，GTK 4.14 及以上）**：安装 `LVQ-Std-Chart-v0.20.11-linux-amd64.deb`（Debian 13+、Ubuntu 24.04+）或 `LVQ-Std-Chart-v0.20.11-linux-amd64.rpm`（Fedora、openSUSE），会自动装好 GTK 并提供 `lvq-std-chart` 命令；Arch Linux 下载 `PKGBUILD` 后运行 `makepkg -si`；也可以运行 `curl -fsSL https://github.com/kingescaped/LVQ-Std-Chart/releases/latest/download/install.sh | sh` 装到当前用户的 `~/.local`，这样应用内更新可用。deb / rpm / PKGBUILD 安装的版本不在应用内更新，随新的安装包升级。
 - **界面语言与自动更新**：默认随系统语言自动切换简体中文或 English（「设置 › 外观 › 语言」可手动改，另有测试中的西班牙语，没翻到的显示英文）。软件启动及每 12 小时自动检查 GitHub 新版，支持在「设置 › 关于」一键校验签名并增量更新重启。
 
 ### MetaTrader 5
 
-OpenBar 通过一个只读的 Python 小程序 [`mt5_bridge.py`](tools/mt5_bridge)，从同一台 Windows 电脑上的 MT5 终端读取你券商的行情。它只监听 `127.0.0.1`，拒绝网页访问，不会下单。
+LVQ Std Chart 通过一个只读的 Python 小程序 [`mt5_bridge.py`](tools/mt5_bridge)，从同一台 Windows 电脑上的 MT5 终端读取你券商的行情。它只监听 `127.0.0.1`，拒绝网页访问，不会下单。
 
 1. 打开 MT5 并登录（模拟账户也可以），保持运行。
 2. 安装 [Python 3.12](https://www.python.org/downloads/)（64 位），然后运行 `pip install MetaTrader5 aiohttp tzdata`。
-3. 下载 [`mt5_bridge.py`](https://raw.githubusercontent.com/margbug01/OpenBar/main/tools/mt5_bridge/mt5_bridge.py)，运行 `python mt5_bridge.py`，窗口不要关。
-4. 在 OpenBar 里按 `Ctrl+K`，「交易所」选 **MT5**，再选品种。
+3. 下载 [`mt5_bridge.py`](https://raw.githubusercontent.com/kingescaped/LVQ-Std-Chart/main/tools/mt5_bridge/mt5_bridge.py)，运行 `python mt5_bridge.py`，窗口不要关。
+4. 在 LVQ Std Chart 里按 `Ctrl+K`，「交易所」选 **MT5**，再选品种。
 
 程序会从实时报价读出券商的服务器时间；休市时读不到，就用上次记住的，没有则按 UTC+2/+3（美国夏令时）算。K 线和 MT5 差几个小时的话，用 `--server-tz` 指定：`ny`（UTC+2/+3，美国夏令时）、`eu`（UTC+2/+3，欧洲夏令时）或固定时差如 `3`、`0`。
 
@@ -224,18 +225,18 @@ OpenBar 通过一个只读的 Python 小程序 [`mt5_bridge.py`](tools/mt5_bridg
 需要 [Go](https://go.dev/dl/)（低于 1.27.3 会自动拉取对应工具链）：
 
 ```sh
-git clone https://github.com/margbug01/OpenBar
-cd OpenBar/work
+git clone https://github.com/kingescaped/LVQ-Std-Chart
+cd LVQ-Std-Chart/work
 go test ./...
 
 # Windows (x64)
-go build -trimpath -ldflags="-H windowsgui -s -w" -o ../outputs/OpenBar.exe .
+go build -trimpath -ldflags="-H windowsgui -s -w" -o "../outputs/LVQ Std Chart.exe" .
 
 # macOS (Apple 芯片；Intel 加上 -platform darwin/amd64)
 go run github.com/egoist/mygo/cmd/mygo@v1.0.0-beta.15 build -skip-dmg
 
 # Linux (x64)：运行时需要 GTK 4.14+，编译不需要 cgo 和 GTK 头文件
-go build -trimpath -ldflags="-s -w" -o ../outputs/openbar .
+go build -trimpath -ldflags="-s -w" -o ../outputs/lvq-std-chart .
 ```
 
 macOS 去掉 `-skip-dmg` 会一并打包 DMG；未配 Apple 开发者证书时使用 ad-hoc 签名，本机可直接运行。
@@ -302,9 +303,9 @@ VWAP、`timeframe.change("D")` 等按交易日计算的规则：加密货币按 
 
 ### 自定义 Pine Script 指标目录与能力边界
 
-指标文件夹位于设置旁（Windows `%APPDATA%\OpenBar\indicators`，macOS `~/Library/Application Support/OpenBar/indicators`，Linux `~/.config/OpenBar/indicators`），一个 `.pine` 文件即一个独立指标或策略：
+指标文件夹位于设置旁（Windows `%APPDATA%\LVQ Std Chart\indicators`，macOS `~/Library/Application Support/LVQ Std Chart/indicators`，Linux `~/.config/LVQ Std Chart/indicators`），一个 `.pine` 文件即一个独立指标或策略：
 
-- **热加载与 AI 友好**：OpenBar 每 1.5 秒监听一次指标文件夹，新增或修改 `.pine` 自动生效并带语法检查；目录内附带 `README.md` 与 `_status.json`，方便让 Coding Agent 直接生成并校验自定义指标与策略。
+- **热加载与 AI 友好**：LVQ Std Chart 每 1.5 秒监听一次指标文件夹，新增或修改 `.pine` 自动生效并带语法检查；目录内附带 `README.md` 与 `_status.json`，方便让 Coding Agent 直接生成并校验自定义指标与策略。
 - **已支持语法**：`indicator` / `study`、`strategy()`（`strategy.entry`、`strategy.close`、`strategy.close_all`、`strategy.exit`、`strategy.cancel`、`strategy.cancel_all`、仓位/手续费/滑点/按加仓 ID 独立平仓及 `strategy.*` 绩效变量）、`input.*`、`var`、`:=`、`if` / `for` / `while` / `switch`、自定义函数、自定义类型（`type`）与方法（`method`）、`enum` 与 `input.enum`、`x[n]`、`ta.*`、`math.*`、`color.*`、`plot`、`hline`、`fill`、`bgcolor`、`plotshape`、`plotchar`、`plotarrow`、数组（`array.*`，含字符串数组、`array.join`）、全部 `str.*` 函数、`map.*`、`matrix.*`、`label`、`line`、`box`（`new`、`delete`、`copy`、`get_*`、`set_*`、延伸、箭头、对齐、`max_*_count`）、`linefill`、`chart.point`，以及任意周期、跨品种的 `request.security`（`BINANCE:ETHUSDT`、`TVC:DXY`、`US:SPY`…，后台拉取并按 K 线收盘时间对齐，历史不重绘；支持 lookahead、gaps、多值元组与平均 K 线）。脚本可从剪贴板或 raw URL / GitHub Gist 链接导入，编辑器里一键复制代码分享。
 - **暂不支持**：`import` / 库。由编译器生成的完整清单见 [docs/pine-compatibility.md](docs/pine-compatibility.md)。
 
@@ -324,28 +325,28 @@ VWAP、`timeframe.change("D")` 等按交易日计算的规则：加密货币按 
 <details>
 <summary><b>指标数值和国内软件或别的平台略有差异？</b></summary>
 
-EMA、RSI、MACD 均为递推计算，开头几十根受起点影响，往左多加载历史后会迅速收敛。KDJ 的差异来自起点定义：同花顺/通达信的 K、D 从 50 起算，TradingView 社区脚本与 OpenBar 从 0 起算，数根之后会收拢一致。
+EMA、RSI、MACD 均为递推计算，开头几十根受起点影响，往左多加载历史后会迅速收敛。KDJ 的差异来自起点定义：同花顺/通达信的 K、D 从 50 起算，TradingView 社区脚本与 LVQ Std Chart 从 0 起算，数根之后会收拢一致。
 
 </details>
 
 <details>
 <summary><b>K 线一直加载不出来怎么办？</b></summary>
 
-先确认浏览器能访问 `https://data-api.binance.vision/api/v3/ping`。若访问受限，请开启代理软件的「系统代理」后重试；OpenBar 会自动重读系统代理（Windows 每次连接都读，macOS 最多隔 3 秒），无需重启。也可以在「设置 › 网络」里直接填代理（三个平台都支持 SOCKS5）并测试连接。不支持 PAC 脚本；跟随系统时，SOCKS 代理仅 macOS 支持。A 股与港股国内直连且自带腾讯兜底。
+先确认浏览器能访问 `https://data-api.binance.vision/api/v3/ping`。若访问受限，请开启代理软件的「系统代理」后重试；LVQ Std Chart 会自动重读系统代理（Windows 每次连接都读，macOS 最多隔 3 秒），无需重启。也可以在「设置 › 网络」里直接填代理（三个平台都支持 SOCKS5）并测试连接。不支持 PAC 脚本；跟随系统时，SOCKS 代理仅 macOS 支持。A 股与港股国内直连且自带腾讯兜底。
 
 </details>
 
 <details>
 <summary><b>切换品种时报「请求太频繁 / Too many visits」，IP 会被交易所封吗？</b></summary>
 
-切一次品种，OpenBar 只发 2–3 个 REST 请求（品种信息、K 线，永续多一个资金费率）加一条 WebSocket，远低于交易所的上限（币安每个 IP 每分钟 6000 权重，Bybit 每个 IP 每 5 秒 600 次）。交易所一旦回「太频繁」（HTTP 429/418，Bybit 的 10006、10018 或 403 access too frequent），OpenBar 会按它要求的时间停止向这个交易所发请求，至少 1 分钟，Bybit 的 403 是 10 分钟，期间图上直接提示，不会越问越多把 IP 问封。Bybit 的 Too many visits 也可能来自它整体繁忙，并不是这台电脑问多了，等一会儿就好。
+切一次品种，LVQ Std Chart 只发 2–3 个 REST 请求（品种信息、K 线，永续多一个资金费率）加一条 WebSocket，远低于交易所的上限（币安每个 IP 每分钟 6000 权重，Bybit 每个 IP 每 5 秒 600 次）。交易所一旦回「太频繁」（HTTP 429/418，Bybit 的 10006、10018 或 403 access too frequent），LVQ Std Chart 会按它要求的时间停止向这个交易所发请求，至少 1 分钟，Bybit 的 403 是 10 分钟，期间图上直接提示，不会越问越多把 IP 问封。Bybit 的 Too many visits 也可能来自它整体繁忙，并不是这台电脑问多了，等一会儿就好。
 
 </details>
 
 <details>
 <summary><b>期货为什么晚 10 分钟？ETH 和 RTH 有什么区别？</b></summary>
 
-CME 实时行情需要交易所付费授权，公开免费源（Yahoo、TradingView 免费版）均延迟 10 分钟，OpenBar 采用 Yahoo 返回的交易所真实成交价（精确落到最小跳动，如 NQ 0.25）。看期货时顶栏可切 **ETH**（电子盘全时段，纽约 18:00–次日 17:00）和 **RTH**（常规时段，纽约 9:30–16:15，只影响日内周期）。
+CME 实时行情需要交易所付费授权，公开免费源（Yahoo、TradingView 免费版）均延迟 10 分钟，LVQ Std Chart 采用 Yahoo 返回的交易所真实成交价（精确落到最小跳动，如 NQ 0.25）。看期货时顶栏可切 **ETH**（电子盘全时段，纽约 18:00–次日 17:00）和 **RTH**（常规时段，纽约 9:30–16:15，只影响日内周期）。
 
 </details>
 
@@ -366,9 +367,9 @@ CME 实时行情需要交易所付费授权，公开免费源（Yahoo、TradingV
 <details>
 <summary><b>macOS 提示「无法打开」或 Windows 弹出 SmartScreen？</b></summary>
 
-个人开源项目未购置商业代码签名证书。macOS 请先把 `OpenBar.app` 拖入「应用程序」，再到「系统设置 › 隐私与安全性」点击「仍要打开」，或执行 `xattr -dr com.apple.quarantine /Applications/OpenBar.app`；Windows 点击「更多信息」再点「仍要运行」即可。
+个人开源项目未购置商业代码签名证书。macOS 请先把 `LVQ Std Chart.app` 拖入「应用程序」，再到「系统设置 › 隐私与安全性」点击「仍要打开」，或执行 `xattr -dr com.apple.quarantine /Applications/LVQ Std Chart.app`；Windows 点击「更多信息」再点「仍要运行」即可。
 
-如果 Windows Defender 把 `OpenBar.exe` 报成 `Wacatac.B!ml` 之类的木马：结尾的 `!ml` 表示这是机器学习模型的判断，没有签名的新程序容易被误判。先别急着放行，核对一下文件：在 PowerShell 里运行 `Get-FileHash OpenBar.exe`，结果应与 [Releases](https://github.com/margbug01/OpenBar/releases) 页面上该版本 `OpenBar.exe` 旁的 SHA-256 一致。不一致就不要运行，删掉后到 Releases 重新下载；一致但仍被拦截，请开 issue 告诉我们版本号和病毒库版本。
+如果 Windows Defender 把 `LVQ Std Chart.exe` 报成 `Wacatac.B!ml` 之类的木马：结尾的 `!ml` 表示这是机器学习模型的判断，没有签名的新程序容易被误判。先别急着放行，核对一下文件：在 PowerShell 里运行 `Get-FileHash 'LVQ Std Chart.exe'`，结果应与 [Releases](https://github.com/kingescaped/LVQ-Std-Chart/releases) 页面上该版本 `LVQ Std Chart.exe` 旁的 SHA-256 一致。不一致就不要运行，删掉后到 Releases 重新下载；一致但仍被拦截，请开 issue 告诉我们版本号和病毒库版本。
 
 </details>
 
@@ -413,9 +414,9 @@ CME 实时行情需要交易所付费授权，公开免费源（Yahoo、TradingV
 图标母版位于 [docs/icon.svg](docs/icon.svg) 与 [docs/icon-macos.svg](docs/icon-macos.svg)。改版本或图标后重新生成两份 `.syso`：
 
 ```powershell
-go run github.com/tc-hib/go-winres@v0.3.3 simply --arch amd64 --icon assets/icon.png --manifest gui --product-name OpenBar --file-description "OpenBar K 线图" --product-version 0.20.11 --file-version 0.20.11 --original-filename OpenBar.exe
+go run github.com/tc-hib/go-winres@v0.3.3 simply --arch amd64 --icon assets/icon.png --manifest gui --product-name "LVQ Std Chart" --file-description "LVQ Std Chart K 线图" --product-version 0.20.11 --file-version 0.20.11 --original-filename LVQ Std Chart.exe
 cd cmd/candleshim
-go run github.com/tc-hib/go-winres@v0.3.3 simply --arch amd64 --icon ../../assets/icon.png --manifest gui --product-name OpenBar --file-description "OpenBar（原 Candle）" --product-version 0.20.11 --file-version 0.20.11 --original-filename Candle.exe
+go run github.com/tc-hib/go-winres@v0.3.3 simply --arch amd64 --icon ../../assets/icon.png --manifest gui --product-name "LVQ Std Chart" --file-description "LVQ Std Chart" --product-version 0.20.11 --file-version 0.20.11 --original-filename Candle.exe
 ```
 
 重新生成 macOS 图标：
@@ -438,21 +439,21 @@ go run tools/macicon.go docs/icon-macos.svg work/assets/icon-macos.png
 3. 生成或编辑 [`CHANGELOG.md`](CHANGELOG.md) 顶部的 `## <版本>` 说明：
 
    ```sh
-   openbar-release changelog 0.20.11
+   lvq-std-chart-release changelog 0.20.11
    ```
 
 4. 一键测试、改版本号、提交打 tag 并发布：
 
    ```sh
    # 本机全并行签名构建 + 并发上传（私钥不出本机）
-   openbar-release cut 0.20.11 -mode local
+   lvq-std-chart-release cut 0.20.11 -mode local
 
    # 或仅推送 tag，由 GitHub Actions (.github/workflows/release.yml) 各平台并行构建发布
    # （需先在仓库 Secrets 配置 MYGO_UPDATER_PRIVATE_KEY）
-   openbar-release cut 0.20.11 -mode tag
+   lvq-std-chart-release cut 0.20.11 -mode tag
    ```
 
-分步调用同样支持：`openbar-release bump <版本>`、`openbar-release build`、`openbar-release upload -publish`。私钥默认读取 `$HOME/Library/Application Support/mygo/update-keys/Candle/mygo-update.key`（权限 600，绝不提交到仓库），也可通过 `MYGO_UPDATER_PRIVATE_KEY` 传入；公钥配置在 `work/mygo.json` 的 `updates.publicKey`。
+分步调用同样支持：`lvq-std-chart-release bump <版本>`、`lvq-std-chart-release build`、`lvq-std-chart-release upload -publish`。私钥默认读取 `$HOME/Library/Application Support/mygo/update-keys/Candle/mygo-update.key`（权限 600，绝不提交到仓库），也可通过 `MYGO_UPDATER_PRIVATE_KEY` 传入；公钥配置在 `work/mygo.json` 的 `updates.publicKey`。
 
 ### 官网维护
 
@@ -468,6 +469,6 @@ GitHub Pages 官网直接从 `main` 分支的 `docs/` 发布（零构建步骤�
 - [TradingView](https://www.tradingview.com/)：图表交互与指标口径参照
 - [MiSans](https://hyperos.mi.com/font/zh/download/)：可选字体（未随包分发）
 
-OpenBar 以 [MIT](LICENSE) 协议开源。内置的第三方开源许可文本位于 [`licenses/`](licenses/)。本项目与 TradingView、Binance、OKX、Bitget、Bybit、MEXC 无隶属关系，不构成任何投资建议。
+LVQ Std Chart 以 [MIT](LICENSE) 协议开源。内置的第三方开源许可文本位于 [`licenses/`](licenses/)。本项目与 TradingView、Binance、OKX、Bitget、Bybit、MEXC 无隶属关系，不构成任何投资建议。
 
-**同作者的其他 MyGo 应用**：[Mami](https://github.com/margbug01/mami) · [MySpotify](https://github.com/margbug01/MySpotify) · [MyShoes](https://github.com/margbug01/ShoesGUI) · [OpenBar](https://github.com/margbug01/OpenBar)
+LVQ Std Chart 基于 [OpenBar](https://github.com/margbug01/OpenBar)，Copyright (c) 2026 margbug01。

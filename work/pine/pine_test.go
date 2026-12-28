@@ -53,7 +53,7 @@ var na = math.NaN()
 func TestErrors(t *testing.T) {
 	for _, c := range []struct{ src, msg string }{
 		{"plot(close)", "缺少 indicator"},
-		{"indicator(\"x\")\nplot(ta.nosuch(close))", "2:OpenBar 不认识函数 ta.nosuch"},
+		{"indicator(\"x\")\nplot(ta.nosuch(close))", "2:LVQ Std Chart 不认识函数 ta.nosuch"},
 		{"indicator(\"x\")\nx = request.security(1, \"D\", close)", "2:request.security 的品种要是文字"},
 		{"library(\"x\")\nplot(close)", "1:库"},
 		{"indicator(\"x\")\na = array.new_float()\na := 1", "3:数组"},

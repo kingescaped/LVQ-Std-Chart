@@ -308,7 +308,7 @@ func TestTqSdkStreamAndWatch(t *testing.T) {
 	}
 	fresh := Bar{T: hours[2].T + 3_600_000, O: 540, H: 541, L: 539, C: 541, V: 3}
 	f.push <- series(map[string]any{"3": tqRow(fresh)})
-	f.push <- map[string]any{"charts": map[string]any{"openbar1": map[string]any{"left_id": 2, "right_id": 3}}}
+	f.push <- map[string]any{"charts": map[string]any{"lvqstdchart1": map[string]any{"left_id": 2, "right_id": 3}}}
 	if u := next(); u.b != fresh || u.closed {
 		t.Fatalf("fresh %+v", u)
 	}

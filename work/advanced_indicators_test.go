@@ -950,7 +950,7 @@ func TestAdvancedIndicatorsUI(t *testing.T) {
 	ttLight.Frame()
 	ttLight.Frame()
 
-	if dir := os.Getenv("OPENBAR_ADV_SHOTS"); dir != "" {
+	if dir := os.Getenv("LVQ_STD_CHART_ADV_SHOTS"); dir != "" {
 		savePNG(t, filepath.Join(dir, "smc-rsidiv-dark.png"), ttDark.Image())
 		savePNG(t, filepath.Join(dir, "linreg-patterns-light-en.png"), lightImg)
 		savePNG(t, filepath.Join(dir, "indicators-catalog-en.png"), catalogImg)

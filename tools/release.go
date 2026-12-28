@@ -47,7 +47,7 @@ const (
 	mygoCLIVersion   = "v1.0.0-beta.15"
 	winresVersion    = "v0.3.3"
 	defaultKeyRel    = "Library/Application Support/mygo/update-keys/Candle/mygo-update.key"
-	defaultRepo      = "margbug01/OpenBar"
+	defaultRepo      = "kingescaped/LVQ-Std-Chart"
 	defaultPlatforms = "darwin/arm64,darwin/amd64,windows/amd64,linux/amd64"
 )
 
@@ -98,10 +98,10 @@ func main() {
 }
 
 func usage() {
-	fmt.Print(`OpenBar fast release tool
+	fmt.Print(`LVQ Std Chart fast release tool
 
 Commands:
-  setup       Pre-install mygo, go-winres, and openbar-release into GOBIN
+  setup       Pre-install mygo, go-winres, and lvq-std-chart-release into GOBIN
   changelog   Draft a CHANGELOG.md section from commits since the last tag
   bump        Update version across mygo.json, docs, READMEs, and Windows .syso
   build       Build platforms in parallel and stage all release assets
@@ -187,8 +187,8 @@ func cmdSetup(args []string) error {
 		{1, "go-winres@" + winresVersion, func() error {
 			return runCmd(".", nil, "go", "install", "github.com/tc-hib/go-winres@"+winresVersion)
 		}},
-		{2, "openbar-release", func() error {
-			out := filepath.Join(binDir, "openbar-release")
+		{2, "lvq-std-chart-release", func() error {
+			out := filepath.Join(binDir, "lvq-std-chart-release")
 			if runtime.GOOS == "windows" {
 				out += ".exe"
 			}
@@ -360,15 +360,15 @@ func regenWinRes(ver string) error {
 		defer wg.Done()
 		errs[0] = runWinRes("work", []string{
 			"simply", "--arch", "amd64", "--icon", "assets/icon.png", "--manifest", "gui",
-			"--product-name", "OpenBar", "--file-description", "OpenBar K 线图",
-			"--product-version", ver, "--file-version", ver, "--original-filename", "OpenBar.exe",
+			"--product-name", "LVQ Std Chart", "--file-description", "LVQ Std Chart K 线图",
+			"--product-version", ver, "--file-version", ver, "--original-filename", "LVQ Std Chart.exe",
 		})
 	}()
 	go func() {
 		defer wg.Done()
 		errs[1] = runWinRes("work/cmd/candleshim", []string{
 			"simply", "--arch", "amd64", "--icon", "../../assets/icon.png", "--manifest", "gui",
-			"--product-name", "OpenBar", "--file-description", "OpenBar（原 Candle）",
+			"--product-name", "LVQ Std Chart", "--file-description", "LVQ Std Chart",
 			"--product-version", ver, "--file-version", ver, "--original-filename", "Candle.exe",
 		})
 	}()
@@ -564,7 +564,7 @@ func stageDarwin(srcDir, stageDir, ver, arch string) error {
 		src := filepath.Join(srcDir, name)
 		switch {
 		case strings.HasSuffix(name, ".dmg"):
-			dst := filepath.Join(stageDir, fmt.Sprintf("OpenBar-v%s-macos-%s.dmg", ver, arch))
+			dst := filepath.Join(stageDir, fmt.Sprintf("LVQ-Std-Chart-v%s-macos-%s.dmg", ver, arch))
 			if err := copyFile(src, dst); err != nil {
 				return err
 			}
@@ -591,7 +591,7 @@ func stageWindows(srcDir, stageDir, ver string) error {
 		name := e.Name()
 		src := filepath.Join(srcDir, name)
 		switch {
-		case name == "OpenBar.exe",
+		case name == "LVQ Std Chart.exe",
 			strings.HasSuffix(name, ".tar.gz"),
 			strings.HasSuffix(name, ".delta"),
 			strings.HasPrefix(name, "update-") && strings.HasSuffix(name, ".json"):
@@ -600,7 +600,7 @@ func stageWindows(srcDir, stageDir, ver string) error {
 			}
 		}
 	}
-	zipPath := filepath.Join(stageDir, fmt.Sprintf("OpenBar-v%s-windows-x64.zip", ver))
+	zipPath := filepath.Join(stageDir, fmt.Sprintf("LVQ-Std-Chart-v%s-windows-x64.zip", ver))
 	return buildWindowsZip(srcDir, zipPath)
 }
 
@@ -624,9 +624,9 @@ func stageLinux(srcDir, stageDir, ver, repo string) error {
 		dst := ""
 		switch {
 		case strings.HasSuffix(name, ".deb"):
-			dst = fmt.Sprintf("OpenBar-v%s-linux-amd64.deb", ver)
+			dst = fmt.Sprintf("LVQ-Std-Chart-v%s-linux-amd64.deb", ver)
 		case strings.HasSuffix(name, ".rpm"):
-			dst = fmt.Sprintf("OpenBar-v%s-linux-amd64.rpm", ver)
+			dst = fmt.Sprintf("LVQ-Std-Chart-v%s-linux-amd64.rpm", ver)
 		case name == "PKGBUILD":
 			raw, err := os.ReadFile(src)
 			if err != nil {
@@ -657,7 +657,7 @@ func stageLinux(srcDir, stageDir, ver, repo string) error {
 }
 
 // pkgIconRe matches the icons the PKGBUILD installs, as openbar-256x256.png.
-var pkgIconRe = regexp.MustCompile(`^openbar-\d+x\d+\.png$`)
+var pkgIconRe = regexp.MustCompile(`^lvq-std-chart-\d+x\d+\.png$`)
 
 // pkgbuildSourceRe matches the PKGBUILD's source array, of quoted names.
 var pkgbuildSourceRe = regexp.MustCompile(`(?m)^source=\(([^)]*)\)$`)
@@ -717,8 +717,8 @@ func buildWindowsZip(srcDir, zipPath string) error {
 		return err
 	}
 
-	for _, top := range []string{"OpenBar.exe", "LICENSE"} {
-		if err := addFile(filepath.Join(srcDir, top), filepath.Join("OpenBar", top)); err != nil {
+	for _, top := range []string{"LVQ Std Chart.exe", "LICENSE"} {
+		if err := addFile(filepath.Join(srcDir, top), filepath.Join("LVQ Std Chart", top)); err != nil {
 			zw.Close()
 			f.Close()
 			return err
@@ -733,7 +733,7 @@ func buildWindowsZip(srcDir, zipPath string) error {
 		if err != nil {
 			return err
 		}
-		return addFile(p, filepath.Join("OpenBar", rel))
+		return addFile(p, filepath.Join("LVQ Std Chart", rel))
 	}); err != nil {
 		zw.Close()
 		f.Close()

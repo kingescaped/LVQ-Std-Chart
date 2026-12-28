@@ -55,7 +55,7 @@ func (m *Machine) externalOf(rawSym, rawTF string) (sym, tf string, ok bool) {
 // secExternal works call out on the bars Env.Security gives for sym and tf.
 func (m *Machine) secExternal(call *secCall, r *secRun, rawTF, rawSym, sym, tf string) *secRun {
 	if m.env.Security == nil {
-		m.runErr("%s 要 %s 的 %s K 线，这里没有能取数据的行情源（如 pinecheck 离线检查），OpenBar 不会拿别的 K 线顶替", call.kind.name(), sym, tf)
+		m.runErr("%s 要 %s 的 %s K 线，这里没有能取数据的行情源（如 pinecheck 离线检查），LVQ Std Chart 不会拿别的 K 线顶替", call.kind.name(), sym, tf)
 	}
 	got, err := m.env.Security(sym, tf)
 	if r == nil || r.ext == nil || r.tf != rawTF || r.sym != rawSym {

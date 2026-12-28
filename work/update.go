@@ -21,7 +21,7 @@ import (
 // of go build, or a copy where it cannot write (still in the disk image), can
 // only point to the releases page.
 
-const releasesPage = "https://github.com/margbug01/OpenBar/releases"
+const releasesPage = "https://github.com/kingescaped/LVQ-Std-Chart/releases"
 
 type updateStage int
 
@@ -225,9 +225,9 @@ func (a *application) openAbout() {
 // aboutPage is the version and updating.
 func (a *application) aboutPage(t *ui.Theme, k palette) {
 	u := &a.upd
-	section(t, "OpenBar")
+	section(t, "LVQ Std Chart")
 	infoRow(t, lang.F("版本 %s", appVersion()), lang.T("照着 TradingView 做的 K 线图。和 TradingView、各交易所、各数据源都没有关系，也不构成任何投资建议"), func() {
-		ui.Link("GitHub", "https://github.com/margbug01/OpenBar")
+		ui.Link("GitHub", "https://github.com/kingescaped/LVQ-Std-Chart")
 	})
 	section(t, "更新")
 	type updateInfo struct {
@@ -244,7 +244,7 @@ func (a *application) aboutPage(t *ui.Theme, k palette) {
 				ui.Link(lang.T("打开下载页"), releasesPage)
 			})
 		case u.stage == updateAvailable:
-			infoRow(t, lang.F("有新版本 %s", u.found.Version), lang.F("当前 %s，更新时 OpenBar 会重新打开一下", appVersion()), func() {
+			infoRow(t, lang.F("有新版本 %s", u.found.Version), lang.F("当前 %s，更新时 LVQ Std Chart 会重新打开一下", appVersion()), func() {
 				ui.PrimaryButton(lang.T("更新并重启")).Key("install-update").Style(s.MinWidth(96)).OnClick(func() {
 					a.installUpdate()
 				})
@@ -254,7 +254,7 @@ func (a *application) aboutPage(t *ui.Theme, k palette) {
 				ui.ProgressBar(u.progress).Style(s.Width(160))
 			})
 		case u.stage == updateReady:
-			infoRow(t, lang.F("%s 已经装好", u.found.Version), lang.T("重新打开 OpenBar 后生效"), func() {
+			infoRow(t, lang.F("%s 已经装好", u.found.Version), lang.T("重新打开 LVQ Std Chart 后生效"), func() {
 				ui.PrimaryButton(lang.T("立即重启")).Key("restart-update").Style(s.MinWidth(96)).OnClick(func() {
 					a.restartForUpdate()
 				})
@@ -320,7 +320,7 @@ func (a *application) updateBadge(t *ui.Theme, k palette) {
 		return
 	}
 	text := lang.F("新版本 %s", u.found.Version)
-	b := ui.ButtonBase().Key("update-badge").Style(s.Height(26), s.Padding(0, 10), s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(13), s.Cursor(s.CursorPointer), s.Background(k.chosen)).Label(text).Tooltip(lang.T("打开设置 › 关于，更新 OpenBar"))
+	b := ui.ButtonBase().Key("update-badge").Style(s.Height(26), s.Padding(0, 10), s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(13), s.Cursor(s.CursorPointer), s.Background(k.chosen)).Label(text).Tooltip(lang.T("打开设置 › 关于，更新 LVQ Std Chart"))
 	b.Style(s.Hover(s.Background(k.hover)))
 	b.Children(func() {
 		ui.Text(text).Style(s.FontSize(12), s.FontWeight(500), s.TextColor(k.accent), s.SingleLine(true))

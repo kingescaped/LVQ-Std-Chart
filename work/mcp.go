@@ -60,7 +60,7 @@ func mcpObject(props map[string]any, req ...string) map[string]any {
 	return s
 }
 
-var mcpSymbolArg = map[string]any{"type": "string", "description": "OpenBar's name of a Binance or Gate perpetual, as BTCUSDT.P or GATE:BTC_USDT.P; the active chart's market when left out"}
+var mcpSymbolArg = map[string]any{"type": "string", "description": "LVQ Std Chart's name of a Binance or Gate perpetual, as BTCUSDT.P or GATE:BTC_USDT.P; the active chart's market when left out"}
 
 var mcpTools = []mcpTool{
 	{
@@ -103,7 +103,7 @@ var mcpTools = []mcpTool{
 	},
 	{
 		Name:        "liquidations",
-		Description: "A Binance or Gate perpetual's liquidations heard since OpenBar began following them, which it does while a chart of it has the 爆仓 (LIQ) pane or a large-liquidation alert watches it. Binance samples the stream; Gate is polled from its public liquidation history. With the longs' and shorts' totals over the last minutes and the pace (quiet, active, cascade) in 15s, 1m and 5m buckets.",
+		Description: "A Binance or Gate perpetual's liquidations heard since LVQ Std Chart began following them, which it does while a chart of it has the 爆仓 (LIQ) pane or a large-liquidation alert watches it. Binance samples the stream; Gate is polled from its public liquidation history. With the longs' and shorts' totals over the last minutes and the pace (quiet, active, cascade) in 15s, 1m and 5m buckets.",
 		Schema: mcpObject(map[string]any{"symbol": mcpSymbolArg,
 			"minutes": map[string]any{"type": "integer", "minimum": 1, "maximum": 1440, "default": 60, "description": "the totals' window"},
 			"limit":   map[string]any{"type": "integer", "minimum": 0, "maximum": 500, "default": 50, "description": "how many of the newest to list"}}),
@@ -235,13 +235,13 @@ func (a *application) mcpMessage(ctx context.Context, raw json.RawMessage) *rpcR
 		rep.Result = map[string]any{
 			"protocolVersion": version,
 			"capabilities":    map[string]any{"tools": map[string]any{"listChanged": false}},
-			"serverInfo":      map[string]any{"name": "openbar", "title": "OpenBar", "version": cmp.Or(mygo.App.Version(), "dev")},
-			"instructions": "OpenBar is a desktop charting app. Chart tools use the main window's current tab. chart_list lists its charts with 1-based IDs and indicator instances; chart_update switches its active chart's symbol or interval. " +
+			"serverInfo":      map[string]any{"name": "lvq-std-chart", "title": "LVQ Std Chart", "version": cmp.Or(mygo.App.Version(), "dev")},
+			"instructions": "LVQ Std Chart is a desktop charting app. Chart tools use the main window's current tab. chart_list lists its charts with 1-based IDs and indicator instances; chart_update switches its active chart's symbol or interval. " +
 				"chart_state, chart_bars and footprint read the active chart; chart_snapshot returns its PNG image and chart_export its loaded bars as CSV. history_bars fetches market history independently of the chart and replay. " +
 				"Other tools read a Binance or Gate perpetual's derivatives (open interest, funding, basis, liquidations, estimated liquidation levels) and Deribit options' gamma exposure. " +
 				"drawing_tools discovers all current UI drawing tools, anchors and styles; call it before drawing_create. drawing_list and the drawing operation tools read and edit persisted drawings. " +
 				"alert_create creates price alerts; notes_list and notes_create read and add chart notes. pine_read and pine_write read, check and save the user's Pine scripts; read a script before changing it. " +
-				"Both need the OpenBar API key as Authorization: Bearer <key>, over MCP and HTTP alike. Saving also requires the user's AI script permission. check_only compiles without saving. " +
+				"Both need the LVQ Std Chart API key as Authorization: Bearer <key>, over MCP and HTTP alike. Saving also requires the user's AI script permission. check_only compiles without saving. " +
 				"GET /api/tools exposes this same catalog, and POST /api/tools/{name} calls any tool with its raw arguments and returns the same service result. GET/POST /api/pine are Pine aliases.",
 		}
 	case "ping":
@@ -514,7 +514,7 @@ func mcpLiquidations(ctx context.Context, a *application, raw json.RawMessage) (
 		}
 		f := a.liqs[sym]
 		if f == nil {
-			fail = fmt.Errorf("OpenBar is not following %s's liquidations: add 订单流 › 爆仓 (LIQ) to a chart of it, or a 大额爆仓 alert on it", sym)
+			fail = fmt.Errorf("LVQ Std Chart is not following %s's liquidations: add 订单流 › 爆仓 (LIQ) to a chart of it, or a 大额爆仓 alert on it", sym)
 			return
 		}
 		now := time.Now().UnixMilli()

@@ -506,7 +506,7 @@ func (c *compiler) arrayCall(name string, recv *cx, x *callX, sc *scope) (cx, er
 	fn := "array." + name
 	if elem, ok := strings.CutPrefix(name, "new_"); ok || name == "from" {
 		if recv != nil {
-			return cx{}, errAt(x.t, "OpenBar 不认识函数 %s", fn)
+			return cx{}, errAt(x.t, "LVQ Std Chart 不认识函数 %s", fn)
 		}
 		params := []string{"size", "initial_value"}
 		def, known := arrayElems[elem]
@@ -517,7 +517,7 @@ func (c *compiler) arrayCall(name string, recv *cx, x *callX, sc *scope) (cx, er
 			params, def, known = []string{"value…"}, nan, true
 		}
 		if !known {
-			return cx{}, errAt(x.t, "OpenBar 不认识函数 %s", fn)
+			return cx{}, errAt(x.t, "LVQ Std Chart 不认识函数 %s", fn)
 		}
 		a, err := c.args(x, params, sc)
 		if err != nil {
@@ -565,7 +565,7 @@ func (c *compiler) arrayCall(name string, recv *cx, x *callX, sc *scope) (cx, er
 		op, ok = arrOp{params: []string{"separator"}}, true
 	}
 	if !ok {
-		return cx{}, errAt(x.t, "OpenBar 不认识函数 %s", fn)
+		return cx{}, errAt(x.t, "LVQ Std Chart 不认识函数 %s", fn)
 	}
 	params := op.params
 	if recv == nil {

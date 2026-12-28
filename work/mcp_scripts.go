@@ -54,7 +54,7 @@ func init() {
 type mcpAuth struct{}
 
 // errNoAPIKey is a script tool called without the key.
-var errNoAPIKey = errors.New("no valid OpenBar key")
+var errNoAPIKey = errors.New("no valid LVQ Std Chart key")
 
 // withAPIAuth is r's context with its Authorization header.
 func withAPIAuth(r *http.Request) context.Context {
@@ -79,9 +79,9 @@ func (a *application) mcpScriptAccess(ctx context.Context, write bool) error {
 		page := lang.T("设置") + " › " + lang.T("本地接口")
 		switch {
 		case a.set.LocalAPIKey == "" || subtle.ConstantTimeCompare([]byte(auth), []byte("Bearer "+a.set.LocalAPIKey)) != 1:
-			fail = fmt.Errorf("this client has %w, which the script tools need. Ask the user to copy the MCP command in OpenBar's %s: run it again for an MCP client (after `claude mcp remove openbar`), or send its Authorization: Bearer <key> header over HTTP", errNoAPIKey, page)
+			fail = fmt.Errorf("this client has %w, which the script tools need. Ask the user to copy the MCP command in LVQ Std Chart's %s: run it again for an MCP client (after `claude mcp remove lvq-std-chart`), or send its Authorization: Bearer <key> header over HTTP", errNoAPIKey, page)
 		case write && (!a.set.AIScripts || a.editing && !a.aiScriptsBefore):
-			fail = fmt.Errorf("the user has not allowed AI to change scripts. Ask them to tick “%s” in OpenBar's %s and press %s. Nothing was saved", lang.T("允许 AI 修改脚本"), page, lang.T("确认"))
+			fail = fmt.Errorf("the user has not allowed AI to change scripts. Ask them to tick “%s” in LVQ Std Chart's %s and press %s. Nothing was saved", lang.T("允许 AI 修改脚本"), page, lang.T("确认"))
 		}
 	})
 	return cmp.Or(err, fail)
@@ -218,14 +218,14 @@ func scriptProblem(src string, err error) string {
 func (a *application) saveAIScript(name, src string, strategy bool) (*indKind, string, error) {
 	dir, key := a.indicatorsDir(), "pine:"+name
 	if dir == "" {
-		return nil, "", errors.New("OpenBar has no scripts folder")
+		return nil, "", errors.New("LVQ Std Chart has no scripts folder")
 	}
 	old := customs[key]
 	if why := a.scriptLock(key, strategy || old != nil && old.script != nil && old.script.IsStrategy); why != "" {
 		return nil, "", errors.New(why + " Nothing was saved. Save the change under another name, or ask the user to stop that first")
 	}
 	if a.ed != nil && a.ed.key == key {
-		return nil, "", errors.New("the user has this script open in OpenBar's editor. Ask them to close it first. Nothing was saved")
+		return nil, "", errors.New("the user has this script open in LVQ Std Chart's editor. Ask them to close it first. Nothing was saved")
 	}
 	if old == nil {
 		if err := newScriptName(dir, name); err != nil {

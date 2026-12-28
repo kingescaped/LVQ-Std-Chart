@@ -423,7 +423,7 @@ func readmeText() string {
 		text = readmeEn
 	}
 	sum := sha256.Sum256([]byte(text))
-	return fmt.Sprintf("<!-- openbar-indicators-readme %x -->\n", sum[:6]) + text
+	return fmt.Sprintf("<!-- lvq-std-chart-indicators-readme %x -->\n", sum[:6]) + text
 }
 
 // writeReadme puts the folder's README there over any other text: an older

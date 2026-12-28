@@ -201,7 +201,7 @@ func TestFolderAtStart(t *testing.T) {
 	}
 	// An older README is replaced, its first line from another text: a
 	// release's before the hash, or one whose text has changed since.
-	for _, old := range []string{"<!-- openbar-indicators-readme 7 -->\n" + readme, "<!-- openbar-indicators-readme 000000000000 -->\n" + readme} {
+	for _, old := range []string{"<!-- lvq-std-chart-indicators-readme 7 -->\n" + readme, "<!-- lvq-std-chart-indicators-readme 000000000000 -->\n" + readme} {
 		write(t, filepath.Join(a.indDir, "README.md"), old)
 		writeReadme(a.indDir)
 		if data, _ := os.ReadFile(filepath.Join(a.indDir, "README.md")); string(data) != readmeText() {
@@ -367,7 +367,7 @@ plot(close)
 		if a.ed == nil || a.indList {
 			t.Fatalf("the editor did not open from the list: editor %v, list %v", a.ed != nil, a.indList)
 		}
-		if !slices.ContainsFunc(tt.Texts(), func(s string) bool { return strings.Contains(s, "第 4 行：OpenBar 还不支持 label.set_x2") }) {
+		if !slices.ContainsFunc(tt.Texts(), func(s string) bool { return strings.Contains(s, "第 4 行：LVQ Std Chart 还不支持 label.set_x2") }) {
 			t.Fatalf("no warning with its line in %q", tt.Texts())
 		}
 		if slices.ContainsFunc(tt.Texts(), func(s string) bool { return strings.Contains(s, "line.") }) {

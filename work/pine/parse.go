@@ -319,8 +319,8 @@ func describe(t token) string {
 }
 
 var unsupportedWords = map[string]string{
-	"import": "OpenBar 不支持 import 别的库",
-	"export": "OpenBar 不支持 export（库）",
+	"import": "LVQ Std Chart 不支持 import 别的库",
+	"export": "LVQ Std Chart 不支持 export（库）",
 }
 
 // stmt parses a statement, from the parser's place in its line.
@@ -882,7 +882,7 @@ func (p *parser) tupleDecl(level int) (stmt, error) {
 	}
 	p.next()
 	if p.isOp(":=") {
-		return nil, errAt(p.peek(), "OpenBar 不支持用 := 给 [a, b] 赋值，请用 =")
+		return nil, errAt(p.peek(), "LVQ Std Chart 不支持用 := 给 [a, b] 赋值，请用 =")
 	}
 	p.next()
 	x, err := p.valueExpr(level)

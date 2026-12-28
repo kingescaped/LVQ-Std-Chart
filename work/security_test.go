@@ -27,7 +27,7 @@ func TestSettingsFileIsPrivate(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("Windows has no POSIX modes")
 	}
-	dir := filepath.Join(t.TempDir(), "OpenBar")
+	dir := filepath.Join(t.TempDir(), "LVQ Std Chart")
 	os.MkdirAll(dir, 0o755)
 	file := filepath.Join(dir, "settings.json")
 	os.WriteFile(file, []byte("{}"), 0o644)

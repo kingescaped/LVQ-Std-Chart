@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""OpenBar MT5 bridge: serves a running MetaTrader 5 terminal's market data on localhost.
+"""LVQ Std Chart MT5 bridge: serves a running MetaTrader 5 terminal's market data on localhost.
 
 Windows only (the MetaTrader5 package talks to the terminal installed on the same PC).
 Read-only: it never places, changes or closes an order.
@@ -280,7 +280,7 @@ async def ws_bars(request):
             raise BridgeError("unknown timeframe %s" % tf, 400)
         await on_mt5(ensure_symbol, name)
         last_t, last_key, clock = None, None, CLOCK
-        while not ws.closed and CLOCK is clock:  # ends for OpenBar to ask for the bars again
+        while not ws.closed and CLOCK is clock:  # ends for LVQ Std Chart to ask for the bars again
             rows = await on_mt5(mt5.copy_rates_from_pos, name, TF[tf], 0, 2)
             if rows is not None and len(rows):
                 cur = rows[-1]
@@ -386,7 +386,7 @@ async def run(port, auto):
     runner = web.AppRunner(make_app())
     await runner.setup()
     await web.TCPSite(runner, "127.0.0.1", port).start()
-    print("OpenBar MT5 bridge on http://127.0.0.1:%d  (server time: %s)" % (port, CLOCK))
+    print("LVQ Std Chart MT5 bridge on http://127.0.0.1:%d  (server time: %s)" % (port, CLOCK))
     await terminal_closed()
     sys.exit("The MT5 terminal closed. Open it, log in, then start the bridge again.")
 

@@ -175,7 +175,7 @@ func (f *scriptFetcher) get(ctx context.Context, u *url.URL) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	req.Header.Set("User-Agent", "OpenBar")
+	req.Header.Set("User-Agent", "LVQ-Std-Chart")
 	res, err := f.HTTP.Do(req)
 	if err != nil {
 		return "", err

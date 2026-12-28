@@ -40,7 +40,8 @@ type chartSnapshot struct {
 
 const (
 	snapshotKind, snapshotVersion = "chart", 1
-	shareScheme                   = "openbar://chart/v1/"
+	shareScheme                   = "lvq-std-chart://chart/v1/"
+	openBarScheme                 = "openbar://chart/v1/" // read, never written
 	// A link longer than maxShareLink, or one unpacking past maxSnapshot,
 	// is refused before it is read further: a small link can unzip huge.
 	maxShareLink = 512 << 10
@@ -100,9 +101,13 @@ func encodeShareLink(sn chartSnapshot) (string, error) {
 // decodeShareLink is the snapshot a link holds, refusing what is not one,
 // is damaged, or is too big, packed or unpacked.
 func decodeShareLink(link string) (chartSnapshot, error) {
-	body, ok := strings.CutPrefix(strings.TrimSpace(link), shareScheme)
+	link = strings.TrimSpace(link)
+	body, ok := strings.CutPrefix(link, shareScheme)
 	if !ok {
-		return chartSnapshot{}, errors.New(lang.T("这不是 OpenBar 的图表分享链接"))
+		body, ok = strings.CutPrefix(link, openBarScheme)
+	}
+	if !ok {
+		return chartSnapshot{}, errors.New(lang.T("这不是 LVQ Std Chart 的图表分享链接"))
 	}
 	if len(body) > maxShareLink {
 		return chartSnapshot{}, errors.New(lang.T("分享链接太长"))
@@ -129,11 +134,11 @@ func parseSnapshot(raw []byte) (chartSnapshot, error) {
 		return chartSnapshot{}, errors.New(lang.T("图表快照太大"))
 	}
 	var sn chartSnapshot
-	if json.Unmarshal(raw, &sn) != nil || sn.App != bundleApp || sn.Kind != snapshotKind {
-		return chartSnapshot{}, errors.New(lang.T("这不是 OpenBar 的图表快照"))
+	if json.Unmarshal(raw, &sn) != nil || !ownApp(sn.App) || sn.Kind != snapshotKind {
+		return chartSnapshot{}, errors.New(lang.T("这不是 LVQ Std Chart 的图表快照"))
 	}
 	if sn.Version < 1 || sn.Version > snapshotVersion {
-		return chartSnapshot{}, errors.New(lang.T("这个图表快照来自更新版本的 OpenBar，请先升级"))
+		return chartSnapshot{}, errors.New(lang.T("这个图表快照来自更新版本的 LVQ Std Chart，请先升级"))
 	}
 	if !validSymbol(sn.Symbol) {
 		return chartSnapshot{}, errors.New(lang.T("图表快照里的品种不对"))
@@ -272,7 +277,7 @@ func (a *application) exportSnapshot() {
 	if err != nil || a.sharing.saveFile == nil {
 		return
 	}
-	name := "OpenBar-" + strings.NewReplacer(":", "_", "/", "_", "\\", "_").Replace(sn.Symbol) + "-" + sn.Interval + ".json"
+	name := "LVQ-Std-Chart-" + strings.NewReplacer(":", "_", "/", "_", "\\", "_").Replace(sn.Symbol) + "-" + sn.Interval + ".json"
 	path, err := a.sharing.saveFile(name, data)
 	switch {
 	case err != nil:
@@ -350,7 +355,7 @@ func (a *application) shareBody(t *ui.Theme, k palette) {
 		ui.Box().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(1), mygostyle.Background(k.line))
 		ui.Row().Style(mygostyle.Gap(8), mygostyle.Width(mygostyle.Fill), mygostyle.Align(mygostyle.Center)).Children(func() {
 			link := ui.NewSignal(a.sharing.Link)
-			in := ui.TextInput(link).OnChange(func() { a.sharing.Link = link.Peek() }).Placeholder("openbar://chart/v1/…")
+			in := ui.TextInput(link).OnChange(func() { a.sharing.Link = link.Peek() }).Placeholder("lvq-std-chart://chart/v1/…")
 			in.Key("share-link").Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Height(32), mygostyle.FontSize(12.5), mygostyle.Background(k.field)).Label(lang.T("粘贴分享链接"))
 			in.OnSubmit(a.openShareLink)
 			ui.Button(lang.T("打开链接")).Key("share-open").OnClick(a.openShareLink)

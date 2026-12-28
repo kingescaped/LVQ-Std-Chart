@@ -365,7 +365,7 @@ const loopLimit = 200_000
 
 func (m *Machine) loop(n int) {
 	if n >= loopLimit {
-		panic(&RunError{Bar: m.i, Msg: lang.F("循环跑了 %d 次还没停，OpenBar 把它停下了", loopLimit)})
+		panic(&RunError{Bar: m.i, Msg: lang.F("循环跑了 %d 次还没停，LVQ Std Chart 把它停下了", loopLimit)})
 	}
 }
 

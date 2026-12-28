@@ -318,7 +318,7 @@ func (c *compiler) outerName(t token) (cx, bool, error) {
 			return out, true, err
 		}
 	}
-	return cx{}, true, errAt(t, "request.security 里的 %s 是按图表的 K 线算的，OpenBar 还不能把它搬到别的周期上算", t.text)
+	return cx{}, true, errAt(t, "request.security 里的 %s 是按图表的 K 线算的，LVQ Std Chart 还不能把它搬到别的周期上算", t.text)
 }
 
 // secValue is value j of call on the bar m is on.

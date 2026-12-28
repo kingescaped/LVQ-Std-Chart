@@ -318,7 +318,7 @@ func (a *application) windowTitle(w *chartWindow) string {
 	c := w.cells[w.active]
 	base, _ := a.names(c.symbol)
 	iv, _ := intervalOf(c.interval)
-	return base + " · " + iv.name() + " — OpenBar"
+	return base + " · " + iv.name() + " — LVQ Std Chart"
 }
 
 // linkWindows has the windows linked with the one whose market changed
@@ -491,7 +491,7 @@ func (a *application) syncPanel(kind, title string, width, height int, want bool
 		return
 	}
 	p.os = a.openOS(osWindowOptions{
-		key: kind, title: title + " — OpenBar", width: width, height: height,
+		key: kind, title: title + " — LVQ Std Chart", width: width, height: height,
 		view:     func() { a.renderPanel(p) },
 		focused:  func() {},
 		mayClose: func() bool { return true },

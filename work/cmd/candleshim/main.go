@@ -17,7 +17,7 @@ func main() {
 	if err != nil {
 		os.Exit(1)
 	}
-	cmd := exec.Command(filepath.Join(filepath.Dir(exe), "OpenBar.exe"), os.Args[1:]...)
+	cmd := exec.Command(filepath.Join(filepath.Dir(exe), "LVQ Std Chart.exe"), os.Args[1:]...)
 	if err := cmd.Start(); err != nil {
 		os.Exit(1)
 	}

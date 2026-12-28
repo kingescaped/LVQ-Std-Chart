@@ -1,6 +1,6 @@
 # AGENTS.md
 
-OpenBar is a native Go + MyGo desktop charting app (`work/` is the Go module root).
+LVQ Std Chart is a native Go + MyGo desktop charting app (`work/` is the Go module root).
 
 ## Default Workflow: Use `pstack` (`poteto-mode`)
 
@@ -35,11 +35,11 @@ cd work && go run ./cmd/pinecheck -markdown < issue.md
 # Sync third-party license bundle after touching work/go.mod
 go run tools/licenses.go
 
-# Release workflow (one-time setup installs mygo, go-winres, openbar-release)
+# Release workflow (one-time setup installs mygo, go-winres, lvq-std-chart-release)
 go run tools/release.go setup
-openbar-release changelog 0.12.14
-openbar-release cut 0.12.14 -mode local   # local parallel build + concurrent upload
-openbar-release cut 0.12.14 -mode tag     # tag push for GitHub Actions release
+lvq-std-chart-release changelog 0.12.14
+lvq-std-chart-release cut 0.12.14 -mode local   # local parallel build + concurrent upload
+lvq-std-chart-release cut 0.12.14 -mode tag     # tag push for GitHub Actions release
 ```
 
 ## Non-Negotiable Repository Invariants

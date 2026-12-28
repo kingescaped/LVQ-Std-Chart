@@ -30,7 +30,11 @@ type configBundle struct {
 	Scripts  map[string]string `json:"scripts,omitempty"` // by file name in the indicators folder
 }
 
-const bundleApp, bundleVersion, bundleFile = "OpenBar", 1, "OpenBar-sync.json"
+const bundleApp, bundleVersion, bundleFile = "LVQ Std Chart", 1, "LVQ-Std-Chart-sync.json"
+
+// ownApp is whether app, as a bundle or a snapshot names its writer, is this
+// one or OpenBar, which it is a fork of and whose files it still reads.
+func ownApp(app string) bool { return app == bundleApp || app == "OpenBar" }
 
 // syncDelay is how long after a change the sync folder gets it, once for
 // the changes that come together; syncEvery how often it is looked at.
@@ -111,11 +115,11 @@ func (a *application) bundle(saved time.Time) ([]byte, [32]byte, error) {
 // parseBundle reads a bundle, refusing what is not one this version takes.
 func parseBundle(data []byte) (configBundle, settings, error) {
 	var b configBundle
-	if err := json.Unmarshal(data, &b); err != nil || b.App != bundleApp {
-		return b, settings{}, errors.New(lang.T("这不是 OpenBar 的配置文件"))
+	if err := json.Unmarshal(data, &b); err != nil || !ownApp(b.App) {
+		return b, settings{}, errors.New(lang.T("这不是 LVQ Std Chart 的配置文件"))
 	}
 	if b.Version < 1 || b.Version > bundleVersion {
-		return b, settings{}, errors.New(lang.T("这个配置文件来自更新版本的 OpenBar，请先升级"))
+		return b, settings{}, errors.New(lang.T("这个配置文件来自更新版本的 LVQ Std Chart，请先升级"))
 	}
 	if !bytes.HasPrefix(bytes.TrimSpace(b.Settings), []byte("{")) {
 		return b, settings{}, errors.New(lang.T("配置文件里没有设置"))
@@ -187,7 +191,7 @@ func (a *application) exportBundle() {
 	data, _, err := a.bundle(time.Now().UTC())
 	path := ""
 	if err == nil {
-		path, err = a.syncer.saveFile("OpenBar-"+time.Now().Format("20060102")+".json", data)
+		path, err = a.syncer.saveFile("LVQ-Std-Chart-"+time.Now().Format("20060102")+".json", data)
 	}
 	switch {
 	case err != nil:
@@ -245,7 +249,7 @@ func (a *application) backup() string {
 	if a.file == "" {
 		return ""
 	}
-	path := filepath.Join(filepath.Dir(a.file), "OpenBar-backup.json")
+	path := filepath.Join(filepath.Dir(a.file), "LVQ-Std-Chart-backup.json")
 	data, _, err := a.bundle(time.Now().UTC())
 	if err != nil || writeAtomic(path, data, 0o644) != nil {
 		return ""
@@ -258,7 +262,7 @@ func usableDir(dir string) error {
 	if info, err := os.Stat(dir); err != nil || !info.IsDir() {
 		return errors.New(lang.F("找不到文件夹 %s", dir))
 	}
-	f, err := os.CreateTemp(dir, ".openbar-*")
+	f, err := os.CreateTemp(dir, ".lvq-std-chart-*")
 	if err != nil {
 		return errors.New(lang.F("这个文件夹写不进去：%s", err))
 	}

@@ -226,7 +226,7 @@ func loadStrategyInputs(data []byte, k *indKind, inputs []strategyInput, params 
 			why = lang.T("重复，用了前面那个")
 		case inputs[i].at < 0:
 			if value != inputs[i].value {
-				why = lang.T("OpenBar 里不能改")
+				why = lang.T("LVQ Std Chart 里不能改")
 			}
 		default:
 			at := inputs[i].at

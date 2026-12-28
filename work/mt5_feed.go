@@ -16,15 +16,15 @@ import (
 
 // The MetaTrader 5 terminal's market data is read through mt5_bridge.py
 // (tools/mt5_bridge), which runs on the same computer and answers on
-// localhost. The bridge is at market.MT5DefaultBase unless OPENBAR_MT5_URL
+// localhost. The bridge is at market.MT5DefaultBase unless LVQ_STD_CHART_MT5_URL
 // says otherwise. Nothing of the terminal's account is kept here: the bridge
 // has the terminal's quotes and candles only.
 
-const mt5Guide = "https://github.com/margbug01/OpenBar/tree/main/tools/mt5_bridge"
+const mt5Guide = "https://github.com/kingescaped/LVQ-Std-Chart/tree/main/tools/mt5_bridge"
 
 // mt5Feed is the feed of the MT5: markets.
 func (a *application) mt5Feed() market.MT5 {
-	return market.MT5{Base: cmp.Or(os.Getenv("OPENBAR_MT5_URL"), market.MT5DefaultBase)}
+	return market.MT5{Base: cmp.Or(os.Getenv("LVQ_STD_CHART_MT5_URL"), market.MT5DefaultBase)}
 }
 
 // wantsMT5 is whether the user has an MT5 terminal to search: MT5 is the

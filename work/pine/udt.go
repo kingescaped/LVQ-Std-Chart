@@ -87,7 +87,7 @@ func (c *compiler) typeRef(typ string, t token) (r ref, str bool, err error) {
 			return ref{}, false, err
 		}
 		if er != (ref{}) {
-			return ref{}, false, errAt(t, "OpenBar 的 matrix 只装数值和文字")
+			return ref{}, false, errAt(t, "LVQ Std Chart 的 matrix 只装数值和文字")
 		}
 		return ref{arr: true, coll: collMatrix, elem: elem}, false, nil
 	}
@@ -236,7 +236,7 @@ func (c *compiler) assignField(st *assignS, head, path string, sc *scope) (func(
 	}
 	u := c.types[recv.obj]
 	if u == nil || recv.k != kFloat || recv.arr {
-		return nil, errAt(st.t, "OpenBar 只能给自定义类型（type）的字段赋值")
+		return nil, errAt(st.t, "LVQ Std Chart 只能给自定义类型（type）的字段赋值")
 	}
 	f := u.field(name)
 	if f == nil {
@@ -316,7 +316,7 @@ func (c *compiler) udtCall(u *udt, name string, recv *cx, x *callX, sc *scope) (
 			return m.addInst(o)
 		}), nil
 	}
-	return cx{}, errAt(x.t, "OpenBar 不认识函数 %s", u.name+"."+name)
+	return cx{}, errAt(x.t, "LVQ Std Chart 不认识函数 %s", u.name+"."+name)
 }
 
 func (c *compiler) udtNew(u *udt, x *callX, sc *scope) (cx, error) {

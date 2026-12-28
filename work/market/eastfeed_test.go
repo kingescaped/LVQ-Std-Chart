@@ -550,7 +550,7 @@ func TestEastmoneyRests(t *testing.T) {
 		t.Fatalf("an unknown market: %v", err)
 	}
 	if _, err := e.Symbols(ctx, "SSE:600795"); err != nil || count() != 7 {
-		t.Fatalf("an unknown market made OpenBar rest: %v, %d asked", err, count())
+		t.Fatalf("an unknown market made LVQ Std Chart rest: %v, %d asked", err, count())
 	}
 	// Its own server for each base: another Eastmoney is not resting.
 	cctx, cancel := context.WithCancel(ctx)
@@ -559,7 +559,7 @@ func TestEastmoneyRests(t *testing.T) {
 		t.Fatal("a cancelled request came through")
 	}
 	if _, err := e.Symbols(ctx, "SSE:600795"); err != nil {
-		t.Fatalf("a cancelled request made OpenBar rest: %v", err)
+		t.Fatalf("a cancelled request made LVQ Std Chart rest: %v", err)
 	}
 }
 

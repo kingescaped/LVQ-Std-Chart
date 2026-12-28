@@ -50,7 +50,7 @@ func (c *compiler) mapCall(name string, recv *cx, x *callX, sc *scope) (cx, erro
 	}
 	params, ok := mapParams[name]
 	if !ok {
-		return cx{}, errAt(x.t, "OpenBar 不认识函数 %s", fn)
+		return cx{}, errAt(x.t, "LVQ Std Chart 不认识函数 %s", fn)
 	}
 	all := params
 	if recv == nil {
@@ -273,7 +273,7 @@ func (c *compiler) matrixCall(name string, recv *cx, x *callX, sc *scope) (cx, e
 	}
 	spec, ok := matParams[name]
 	if !ok {
-		return cx{}, errAt(x.t, "OpenBar 不认识函数 %s", fn)
+		return cx{}, errAt(x.t, "LVQ Std Chart 不认识函数 %s", fn)
 	}
 	all := spec.params
 	if recv == nil {

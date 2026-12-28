@@ -1492,7 +1492,7 @@ func timePart(t time.Time, part string) float64 {
 func compileTimestamp(c *compiler, a []cx, x *callX) (cx, error) {
 	if given(a[0]) && a[0].k == kStr {
 		if given(a[1]) { // timestamp(timezone, year, month, …)
-			return cx{}, errAt(x.t, "OpenBar 的 timestamp 不支持时区参数")
+			return cx{}, errAt(x.t, "LVQ Std Chart 的 timestamp 不支持时区参数")
 		}
 		if !a[0].konst {
 			return cx{}, errAt(x.t, "timestamp 的日期要是固定的文字")

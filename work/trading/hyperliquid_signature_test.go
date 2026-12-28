@@ -14,7 +14,7 @@ func TestHyperliquidCloidMapping(t *testing.T) {
 	id := "ob0123456789abcdef01234567"
 	c1 := hlCloid(id)
 	if c1 == nil {
-		t.Fatal("hlCloid returned nil for a normal OpenBar client ID")
+		t.Fatal("hlCloid returned nil for a normal LVQ Std Chart client ID")
 	}
 	if len(*c1) != 34 || !strings.HasPrefix(*c1, "0x") {
 		t.Fatalf("cloid %q is not 0x + 32 hex", *c1)

@@ -1,6 +1,6 @@
 # Agent API reference
 
-OpenBar's HTTP API and MCP server use the same tool registry. Every tool in MCP's `tools/list` is also available through HTTP.
+LVQ Std Chart's HTTP API and MCP server use the same tool registry. Every tool in MCP's `tools/list` is also available through HTTP.
 
 Enable the local API in **Settings > Local API**. The default port is `19836`.
 
@@ -51,7 +51,7 @@ The script's `name` is its filename without `.pine`. Its returned `title` is the
 
 The Pine tools require `Authorization: Bearer YOUR_LOCAL_API_KEY` over HTTP and MCP alike. This applies to `/api/pine`, `/api/tools/pine_read`, and `/api/tools/pine_write`. The key is in the MCP connection command copied from the settings page. An HTTP request without a valid key returns `401`. No other tool needs the key.
 
-Saving also requires **Allow AI to modify scripts** to be enabled and confirmed in OpenBar's settings. Reads and `check_only` do not require this permission.
+Saving also requires **Allow AI to modify scripts** to be enabled and confirmed in LVQ Std Chart's settings. Reads and `check_only` do not require this permission.
 
 ```json
 {

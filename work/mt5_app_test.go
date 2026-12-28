@@ -63,7 +63,7 @@ func mt5App(t *testing.T, set settings) (*application, *mt5Bridge, chan func()) 
 	b := &mt5Bridge{}
 	srv := httptest.NewServer(b)
 	t.Cleanup(srv.Close)
-	t.Setenv("OPENBAR_MT5_URL", srv.URL)
+	t.Setenv("LVQ_STD_CHART_MT5_URL", srv.URL)
 	a := testAppFrom(set)
 	posts := make(chan func(), 256)
 	a.post = func(fn func()) { posts <- fn }

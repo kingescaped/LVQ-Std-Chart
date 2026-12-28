@@ -408,36 +408,20 @@ func TestMonoColors(t *testing.T) {
 	}
 }
 
-// Candle's folder becomes OpenBar's, once; one OpenBar has already is kept.
-func TestAppDirMovesCandles(t *testing.T) {
+// The folders of OpenBar and Candle, which may be installed too, are neither
+// used nor moved.
+func TestAppDirLeavesOpenBarsAlone(t *testing.T) {
 	base := t.TempDir()
-	if got := appDir(base); got != filepath.Join(base, "OpenBar") {
-		t.Fatalf("without Candle's: %s", got)
+	for _, name := range []string{"OpenBar", "Candle"} {
+		os.MkdirAll(filepath.Join(base, name), 0o755)
 	}
-	base = t.TempDir()
-	os.MkdirAll(filepath.Join(base, "Candle", "indicators"), 0o755)
-	os.WriteFile(filepath.Join(base, "Candle", "settings.json"), []byte(`{"Active":0}`), 0o644)
-	os.WriteFile(filepath.Join(base, "Candle", "indicators", "my.pine"), []byte("x"), 0o644)
-	for range 2 {
-		dir := appDir(base)
-		if dir != filepath.Join(base, "OpenBar") {
-			t.Fatalf("moved to %s", dir)
-		}
-		for _, f := range []string{"settings.json", "indicators/my.pine"} {
-			if _, err := os.Stat(filepath.Join(dir, f)); err != nil {
-				t.Fatalf("%s did not come along: %v", f, err)
-			}
-		}
-		if _, err := os.Stat(filepath.Join(base, "Candle")); err == nil {
-			t.Fatal("Candle's folder is still there")
-		}
+	if dir := appDir(base); dir != filepath.Join(base, "LVQ Std Chart") {
+		t.Fatalf("with OpenBar's: %s", dir)
 	}
-	os.MkdirAll(filepath.Join(base, "Candle"), 0o755)
-	if dir := appDir(base); dir != filepath.Join(base, "OpenBar") {
-		t.Fatalf("with both: %s", dir)
-	}
-	if _, err := os.Stat(filepath.Join(base, "Candle")); err != nil {
-		t.Fatal("with both, Candle's folder was touched")
+	for _, name := range []string{"OpenBar", "Candle"} {
+		if _, err := os.Stat(filepath.Join(base, name)); err != nil {
+			t.Fatalf("%s's folder was touched: %v", name, err)
+		}
 	}
 }
 
@@ -573,7 +557,7 @@ func TestConfigBundleExportImport(t *testing.T) {
 	if got := loadSettings(b.file); !slices.Equal(got.Watch, a.set.Watch) {
 		t.Fatalf("the import was not saved: %v", got.Watch)
 	}
-	if _, err := os.Stat(filepath.Join(filepath.Dir(b.file), "OpenBar-backup.json")); err != nil {
+	if _, err := os.Stat(filepath.Join(filepath.Dir(b.file), "LVQ-Std-Chart-backup.json")); err != nil {
 		t.Fatal("no backup of the setup replaced:", err)
 	}
 }

@@ -39,7 +39,7 @@ func (r *startupCacheTransport) RoundTrip(req *http.Request) (*http.Response, er
 
 func TestStartupCacheBeforeSlowRefresh(t *testing.T) {
 	delay := 3 * time.Second
-	if value := os.Getenv("OPENBAR_STARTUP_DELAY_MS"); value != "" {
+	if value := os.Getenv("LVQ_STD_CHART_STARTUP_DELAY_MS"); value != "" {
 		ms, err := strconv.Atoi(value)
 		if err != nil {
 			t.Fatal(err)

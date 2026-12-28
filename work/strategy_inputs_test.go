@@ -236,7 +236,7 @@ Start,2020-01-02 03:04 UTC
 	}
 	said := strings.Join(tt.Texts(), "\n")
 	for _, s := range []string{"已加载 2 个参数，跳过 9 个：", "Old Name — 没有这个参数", "Length — 没有这个参数", "Length (Fast) — 要是整数",
-		"Length (Slow) — 重复，用了前面那个", "+Shift — 超出范围 -5 ~ 5", "Mode — 不在选项里", "Line Color — 不是颜色", "Multiplier — 不在选项里", "Session — OpenBar 里不能改"} {
+		"Length (Slow) — 重复，用了前面那个", "+Shift — 超出范围 -5 ~ 5", "Mode — 不在选项里", "Line Color — 不是颜色", "Multiplier — 不在选项里", "Session — LVQ Std Chart 里不能改"} {
 		if !strings.Contains(said, s) {
 			t.Errorf("the dialog does not say %q: %q", s, tt.Texts())
 		}

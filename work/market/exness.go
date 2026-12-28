@@ -212,7 +212,7 @@ func (e Exness) ticks(ctx context.Context, codes []string, fn func(code string, 
 		return err
 	}
 	defer conn.CloseNow()
-	sub := map[string]any{"id": "openbar-ticks", "subscribe": map[string]any{"event": "ticks", "instruments": codes, "send-last-ticks-on-subscribe": true}}
+	sub := map[string]any{"id": "lvq-std-chart-ticks", "subscribe": map[string]any{"event": "ticks", "instruments": codes, "send-last-ticks-on-subscribe": true}}
 	if err := wsjson.Write(ctx, conn, sub); err != nil {
 		return err
 	}

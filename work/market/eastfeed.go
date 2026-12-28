@@ -96,7 +96,7 @@ var (
 
 // ErrEastmoneyResting is what a request gets while OpenBar rests from
 // asking Eastmoney.
-var ErrEastmoneyResting = errors.New("东方财富暂时拒绝了这台电脑的请求（问得太频繁会被封一阵），OpenBar 先歇几分钟再问")
+var ErrEastmoneyResting = errors.New("东方财富暂时拒绝了这台电脑的请求（问得太频繁会被封一阵），LVQ Std Chart 先歇几分钟再问")
 
 type eastGate struct {
 	mu    sync.Mutex

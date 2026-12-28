@@ -27,7 +27,7 @@ type Store interface {
 }
 
 // The service every OS store files OpenBar's secrets under.
-const service = "OpenBar"
+const service = "LVQ Std Chart"
 
 var validKey = regexp.MustCompile(`^[A-Za-z0-9:._-]{1,200}$`)
 

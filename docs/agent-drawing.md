@@ -1,6 +1,6 @@
 # Drawing API reference
 
-The local HTTP API and MCP server expose the drawing tools registered in the OpenBar UI. Adding a UI drawing tool also adds that tool to the API catalog and creation endpoint.
+The local HTTP API and MCP server expose the drawing tools registered in the LVQ Std Chart UI. Adding a UI drawing tool also adds that tool to the API catalog and creation endpoint.
 
 Enable the local API in **Settings > Local API**. The default address is `http://127.0.0.1:19836`. The settings page provides the MCP connection command.
 

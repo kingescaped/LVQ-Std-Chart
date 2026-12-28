@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://margbug01.github.io/OpenBar/sitemap.xml
+Sitemap: https://kingescaped.github.io/LVQ-Std-Chart/sitemap.xml

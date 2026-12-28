@@ -48,7 +48,7 @@ func init() {
 		"已复制":                   "Copied",
 		"工具：%s":                 "Tools: %s",
 		"允许 AI 修改脚本":            "Let AI change scripts",
-		"允许后，AI 可以新建和改写你的 Pine 脚本。改写前的版本留在脚本文件夹的 backup 里；编译不过的不会保存；正在自动交易或往 Webhook 发信号的脚本不能改。以前添加过 OpenBar 的，要先删掉再用上面的命令重新添加。": "AI can then create and rewrite your Pine scripts. The version before a change stays in the backup folder of your scripts folder. A script that does not compile is not saved, and one that is auto-trading or sending signals to a webhook cannot be changed. If you added OpenBar before, remove it and add it again with the command above.",
+		"允许后，AI 可以新建和改写你的 Pine 脚本。改写前的版本留在脚本文件夹的 backup 里；编译不过的不会保存；正在自动交易或往 Webhook 发信号的脚本不能改。以前添加过 LVQ Std Chart 的，要先删掉再用上面的命令重新添加。": "AI can then create and rewrite your Pine scripts. The version before a change stays in the backup folder of your scripts folder. A script that does not compile is not saved, and one that is auto-trading or sending signals to a webhook cannot be changed. If you added LVQ Std Chart before, remove it and add it again with the command above.",
 		"AI 新建了策略「%s」，在「指标 › 自定义」里添加":   "AI created the strategy “%s”: add it in Indicators › Custom",
 		"AI 改了「%s」，上一版在脚本文件夹的 backup 里": "AI changed “%s”; the version before is in the scripts folder's backup folder",
 		"  ·  基差 %+.1f bp": "  ·  Basis %+.1f bp",

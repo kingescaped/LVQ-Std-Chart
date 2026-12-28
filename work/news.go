@@ -62,7 +62,7 @@ func getJSON(ctx context.Context, client *http.Client, u string, v any) error {
 	if err != nil {
 		return err
 	}
-	req.Header.Set("User-Agent", "Mozilla/5.0 (OpenBar)")
+	req.Header.Set("User-Agent", "Mozilla/5.0 (LVQ-Std-Chart)")
 	req.Header.Set("Accept", "application/json")
 	res, err := client.Do(req)
 	if err != nil {

@@ -327,7 +327,7 @@ func TestAPIPineNeedsKey(t *testing.T) {
 			{http.MethodPost, "/api/tools/pine_write", body(true)},
 		} {
 			status, _, data := agentHTTP(t, base, key, r.method, r.path, r.raw)
-			if status != http.StatusUnauthorized || !strings.Contains(string(data), "valid OpenBar key") || strings.Contains(string(data), "plot(") {
+			if status != http.StatusUnauthorized || !strings.Contains(string(data), "valid LVQ Std Chart key") || strings.Contains(string(data), "plot(") {
 				t.Errorf("key %q, %s %s: %d %s", key, r.method, r.path, status, data)
 			}
 		}
@@ -371,7 +371,7 @@ func TestAPIPineAliasesGatesBackupsAndLocks(t *testing.T) {
 				return string(data)
 			}
 			status, _, data := agentHTTP(t, base, key, http.MethodPost, route, writeArgs(aiBefore, false))
-			if status != http.StatusBadRequest || !strings.Contains(string(data), "not allowed AI") || strings.Contains(string(data), "valid OpenBar key") {
+			if status != http.StatusBadRequest || !strings.Contains(string(data), "not allowed AI") || strings.Contains(string(data), "valid LVQ Std Chart key") {
 				t.Fatalf("Pine permission gate: %d %s", status, data)
 			}
 			if _, err := os.Stat(file); !os.IsNotExist(err) {

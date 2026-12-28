@@ -1,6 +1,6 @@
 # 大模型接口参考
 
-OpenBar 的 HTTP API 和 MCP 服务共用一份工具注册表。MCP `tools/list` 中的每个工具都能通过 HTTP 调用。
+LVQ Std Chart 的 HTTP API 和 MCP 服务共用一份工具注册表。MCP `tools/list` 中的每个工具都能通过 HTTP 调用。
 
 在**设置 > 本地接口**启用本地 API。默认端口是 `19836`。
 
@@ -51,7 +51,7 @@ Authorization: Bearer YOUR_LOCAL_API_KEY
 
 两种入口的 Pine 工具都要求 `Authorization: Bearer YOUR_LOCAL_API_KEY`，包括 `/api/pine` 和 `/api/tools/pine_read`、`/api/tools/pine_write`。密钥在设置页复制的 MCP 连接命令里。HTTP 请求没有带对密钥时返回 `401`。其他工具不需要密钥。
 
-保存还要求在 OpenBar 设置中启用**允许 AI 修改脚本**并确认；读取和 `check_only` 无需开启该开关。
+保存还要求在 LVQ Std Chart 设置中启用**允许 AI 修改脚本**并确认；读取和 `check_only` 无需开启该开关。
 
 ```json
 {

@@ -200,7 +200,7 @@ class BridgeTest(unittest.IsolatedAsyncioTestCase):
     async def test_bars_stream_ends_when_it_missed_bars(self):
         ws = await self.client.ws_connect("/ws/bars", params={"symbol": "EURUSD", "tf": "M5"})
         await asyncio.wait_for(ws.receive_json(), 3)
-        FAKE.server_now += 25 * 60  # the computer slept: OpenBar connects again and asks for the bars between
+        FAKE.server_now += 25 * 60  # the computer slept: LVQ Std Chart connects again and asks for the bars between
         m = await asyncio.wait_for(ws.receive(), 3)
         self.assertEqual(m.type, WSMsgType.CLOSE)
 

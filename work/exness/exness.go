@@ -135,7 +135,7 @@ type Client struct {
 	Now   func() time.Time // nil: time.Now
 }
 
-const userAgent = "OpenBar"
+const userAgent = "LVQ-Std-Chart"
 
 // accessPoints are the accounts' Access Points by Gateway, account and key:
 // discovery is rate limited, so each is asked for once a run.

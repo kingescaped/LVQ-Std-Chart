@@ -158,6 +158,18 @@ func TestSnapshotFileExportsAndImports(t *testing.T) {
 	}
 }
 
+// Links OpenBar made open here too.
+func TestOpenBarShareLinkOpens(t *testing.T) {
+	link, err := encodeShareLink(chartSnapshot{App: "OpenBar", Kind: snapshotKind, Version: snapshotVersion, Symbol: "ETHUSDT", Interval: "1h"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	sn, err := decodeShareLink(openBarScheme + strings.TrimPrefix(link, shareScheme))
+	if err != nil || sn.Symbol != "ETHUSDT" || sn.Interval != "1h" {
+		t.Fatalf("read %+v: %v", sn, err)
+	}
+}
+
 // A link that is not one, is damaged, too long or unzips past the limit
 // is refused, the chart left as it was.
 func TestBadShareLinksAreRefused(t *testing.T) {
@@ -175,9 +187,9 @@ func TestBadShareLinksAreRefused(t *testing.T) {
 		"too long":       shareScheme + strings.Repeat("A", maxShareLink+1),
 		"zip bomb":       pack(bytes.Repeat([]byte(" "), maxSnapshot+10)),
 		"not a snapshot": pack([]byte(`{"app":"Other","kind":"chart","version":1}`)),
-		"newer version":  pack([]byte(`{"app":"OpenBar","kind":"chart","version":99,"symbol":"BTCUSDT","interval":"1h"}`)),
-		"bad interval":   pack([]byte(`{"app":"OpenBar","kind":"chart","version":1,"symbol":"BTCUSDT","interval":"7x"}`)),
-		"bad script":     pack([]byte(`{"app":"OpenBar","kind":"chart","version":1,"symbol":"BTCUSDT","interval":"1h","scripts":{"../evil.pine":""}}`)),
+		"newer version":  pack([]byte(`{"app":"LVQ Std Chart","kind":"chart","version":99,"symbol":"BTCUSDT","interval":"1h"}`)),
+		"bad interval":   pack([]byte(`{"app":"LVQ Std Chart","kind":"chart","version":1,"symbol":"BTCUSDT","interval":"7x"}`)),
+		"bad script":     pack([]byte(`{"app":"LVQ Std Chart","kind":"chart","version":1,"symbol":"BTCUSDT","interval":"1h","scripts":{"../evil.pine":""}}`)),
 	} {
 		if _, err := decodeShareLink(link); err == nil {
 			t.Errorf("%s: accepted", name)

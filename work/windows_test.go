@@ -99,7 +99,7 @@ func TestChartInItsOwnWindow(t *testing.T) {
 	if other.cells[0].symbol != "ETHUSDT" || mainCell.symbol != "BTCUSDT" {
 		t.Fatalf("window shows %s, main %s", other.cells[0].symbol, mainCell.symbol)
 	}
-	if w.title != "ETH · 1小时 — OpenBar" {
+	if w.title != "ETH · 1小时 — LVQ Std Chart" {
 		t.Errorf("title %q", w.title)
 	}
 	// Orders go by the main window's chart whichever is in front.

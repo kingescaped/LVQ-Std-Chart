@@ -2,23 +2,23 @@ package main
 
 // readme is the indicators folder's README: for the user, and for an agent
 // asked to write an indicator. It holds no backquotes, being one string.
-const readme = `# OpenBar 自定义指标
+const readme = `# LVQ Std Chart 自定义指标
 
-这个文件夹里的 .pine 文件就是 OpenBar 的自定义指标。写法是 TradingView 的 Pine Script（v5 / v6 的大部分，v4 也能跑一部分）。
+这个文件夹里的 .pine 文件就是 LVQ Std Chart 的自定义指标。写法是 TradingView 的 Pine Script（v5 / v6 的大部分，v4 也能跑一部分）。
 
-- OpenBar 开着时，每 1.5 秒看一次这个文件夹。**新放进来的文件会自动加到当前图表上**；已经在图上的，文件一改马上重算。
+- LVQ Std Chart 开着时，每 1.5 秒看一次这个文件夹。**新放进来的文件会自动加到当前图表上**；已经在图上的，文件一改马上重算。
 - 顶栏「指标」›「自定义」里能新建、从剪贴板导入、从 URL / Gist 导入（raw 链接、GitHub 文件链接或 Gist 链接，先在编辑器里看过再保存）、编辑、复制代码分享、删除，也能把这里的指标加到图上。
 - 写错了不会崩：图上会提示错在第几行，编辑器里也会标出来。
 
 ## 给 Agent 的说明
 
-用户让你给 OpenBar 写指标时，照下面做：
+用户让你给 LVQ Std Chart 写指标时，照下面做：
 
-1. 一个指标一个文件，放在这个文件夹，扩展名 .pine，UTF-8 编码。**文件名就是它在 OpenBar 里的身份**，改名等于换了一个指标（图上那个会变成「找不到脚本」）。显示的名字取 indicator() 的第一个参数。
+1. 一个指标一个文件，放在这个文件夹，扩展名 .pine，UTF-8 编码。**文件名就是它在 LVQ Std Chart 里的身份**，改名等于换了一个指标（图上那个会变成「找不到脚本」）。显示的名字取 indicator() 的第一个参数。
 2. 第一行写 //@version=6，必须有一行 indicator("名字", overlay = true 或 false)：overlay = true 画在 K 线上，false 画在 K 线下面单独一栏。
-3. 写完等 2 秒，读同一文件夹的 _status.json：每个文件一条，ok 为 false 时 error 里写着第几行、什么错，改好再看一次。warnings 是 OpenBar 跳过的东西（比如还不支持的 label、line 方法）。
+3. 写完等 2 秒，读同一文件夹的 _status.json：每个文件一条，ok 为 false 时 error 里写着第几行、什么错，改好再看一次。warnings 是 LVQ Std Chart 跳过的东西（比如还不支持的 label、line 方法）。
 4. 改已有的指标就直接改它的文件；要新的就新建文件，别改别人的文件名。
-5. 不要写这个文件夹以外的东西，也不用碰 OpenBar 的设置。
+5. 不要写这个文件夹以外的东西，也不用碰 LVQ Std Chart 的设置。
 
 ## 支持什么
 
@@ -40,7 +40,7 @@ const readme = `# OpenBar 自定义指标
 - label.all、line.all、linefill.all、box.all、polyline.all，和 array<line> 这类放对象的数组（for l in lines、l.delete() 都行）。
 - 自定义类型：type pivot 下面每行一个字段（float price、int bar = bar_index、line ln、array<float> xs，也可以是别的自定义类型），pivot.new(…) 按顺序或字段名给值，没给的用默认值（每次 new 时现算），bool 默认 false；p.price 读，p.price := x、+= 改，p.ln.delete()、pivots.get(0).price 这样连着写也行；pivot.copy(p) 或 p.copy() 复制。var 拿着的对象一直留着，它字段里、数组里的对象和数组也留着。
 - 方法：method touch(pivot this, float x) => …，用 p.touch(x) 调用；第一个参数可以是自定义类型、array<…>、line 这些，同名方法按第一个参数的类型选。
-- request.security(品种, tf, 表达式)：本品种更大周期的数据，如 1 小时图上取 4 小时、日线、周线、月线；也能取别的品种（"BINANCE:ETHUSDT"、"ETHUSDT"、"TVC:DXY"、"US:SPY"、ticker.heikinashi("ETHUSDT")）和比图表更小的周期，OpenBar 在后台取来那些 K 线，取到后自动重算。每根 K 线只看到它收盘时已经收盘的那根，不会偷看未来（lookahead_on 时按 TradingView 取它所在的那根）；回放时只给到回放的那根为止。周期支持 input.timeframe、timeframe.from_seconds 等动态文字。表达式可以是 [a, b] 这样几个数，里面能用 ta.*、输入、input.source 和外层序列；lookahead、gaps 都认。
+- request.security(品种, tf, 表达式)：本品种更大周期的数据，如 1 小时图上取 4 小时、日线、周线、月线；也能取别的品种（"BINANCE:ETHUSDT"、"ETHUSDT"、"TVC:DXY"、"US:SPY"、ticker.heikinashi("ETHUSDT")）和比图表更小的周期，LVQ Std Chart 在后台取来那些 K 线，取到后自动重算。每根 K 线只看到它收盘时已经收盘的那根，不会偷看未来（lookahead_on 时按 TradingView 取它所在的那根）；回放时只给到回放的那根为止。周期支持 input.timeframe、timeframe.from_seconds 等动态文字。表达式可以是 [a, b] 这样几个数，里面能用 ta.*、输入、input.source 和外层序列；lookahead、gaps 都认。
 - request.security_lower_tf(品种, tf, 表达式)：每根 K 线里更小周期的值，按时间先后放进数组，如 1 小时图上取 15 分钟的 4 个收盘价；[a, b] 得到几个数组。周期不能大于图表周期（ignore_invalid_timeframe = true 时给 na）；只含已经收盘的小周期 K 线，历史长短看数据源。
 - table：table.new(position, columns, rows, bgcolor, frame_color, frame_width, border_color, border_width)、table.cell(…, text, width, height, text_color, text_halign, text_valign, text_size, bgcolor)、cell_set_*、set_position / bgcolor / frame_* / border_*、merge_cells、clear、delete、table.all，也能写成 t.cell(...)；position.* 九个位置。指标设置里的「表格」可以把它藏起来。
 - runtime.error(消息) 让脚本停下，图例里用红字写出原因；log.info / warning / error(消息或 "{0}" 格式, 参数…) 记下日志（最新 500 条，pinecheck 会打出来）。

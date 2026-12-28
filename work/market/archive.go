@@ -72,7 +72,7 @@ func dayTrades(ctx context.Context, c *http.Client, dir, sym string, day int64, 
 	default:
 		return &StatusError{Code: res.StatusCode, Text: "binance archive " + name + ": " + res.Status, RetryAfter: retryAfter(res.Header)}
 	}
-	archive, err := os.CreateTemp("", "openbar-aggTrades-*.zip")
+	archive, err := os.CreateTemp("", "lvq-std-chart-aggTrades-*.zip")
 	if err != nil {
 		return fmt.Errorf("binance archive %s: %w", name, err)
 	}

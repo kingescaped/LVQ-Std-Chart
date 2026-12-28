@@ -28,7 +28,7 @@ func hideAppFiles() {
 	for _, name := range names {
 		name = strings.TrimRight(name, "\r")
 		if name == "" || name == "." || name == ".." || strings.ContainsAny(name, `/\`) ||
-			strings.EqualFold(name, filepath.Base(exe)) || strings.EqualFold(name, "OpenBar.exe") {
+			strings.EqualFold(name, filepath.Base(exe)) || strings.EqualFold(name, "LVQ Std Chart.exe") {
 			continue
 		}
 		hideFile(filepath.Join(dir, name))

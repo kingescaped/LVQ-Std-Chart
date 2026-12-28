@@ -35,7 +35,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	dir := filepath.Join(home, ".config", "openbar")
+	dir := filepath.Join(home, ".config", "lvq-std-chart")
 	// Telegram and Binance's perpetuals take the system proxy from mainland
 	// China.
 	tr := &http.Transport{Proxy: market.SystemProxy}

@@ -1,23 +1,23 @@
 package main
 
 // readmeEn is the indicators folder's README in English.
-const readmeEn = `# OpenBar custom indicators
+const readmeEn = `# LVQ Std Chart custom indicators
 
-The .pine files in this folder are OpenBar's custom indicators, written in TradingView's Pine Script (most of v5 and v6; some of v4 runs too).
+The .pine files in this folder are LVQ Std Chart's custom indicators, written in TradingView's Pine Script (most of v5 and v6; some of v4 runs too).
 
-- While OpenBar is open it looks at this folder every 1.5 seconds. **A file newly put here is added to the chart on its own**; one already on the chart is worked out again as soon as its file changes.
+- While LVQ Std Chart is open it looks at this folder every 1.5 seconds. **A file newly put here is added to the chart on its own**; one already on the chart is worked out again as soon as its file changes.
 - Indicators › Custom on the top bar makes new ones, imports one from the clipboard or from a URL / Gist (a raw link, a GitHub file link or a Gist link, opened in the editor to look over before saving), edits them, copies their code to share, deletes them, and adds this folder's to the chart.
 - A mistake breaks nothing: the chart says which line is wrong, and the editor marks it.
 
 ## For agents
 
-When the user asks you to write an indicator for OpenBar:
+When the user asks you to write an indicator for LVQ Std Chart:
 
-1. One indicator to a file, in this folder, named .pine, in UTF-8. **The file's name is the indicator's identity in OpenBar**: renaming it makes it another indicator (the one on the chart then reads "script file not found"). The name shown is indicator()'s first argument.
+1. One indicator to a file, in this folder, named .pine, in UTF-8. **The file's name is the indicator's identity in LVQ Std Chart**: renaming it makes it another indicator (the one on the chart then reads "script file not found"). The name shown is indicator()'s first argument.
 2. Start with //@version=6, and have one line indicator("Name", overlay = true or false): overlay = true draws over the bars, false in a pane of its own under them.
-3. When done, wait 2 seconds and read _status.json in the same folder: one entry a file; when ok is false, error says which line and what is wrong; fix it and look again. warnings are what OpenBar skips (label or line methods it does not support yet, say).
+3. When done, wait 2 seconds and read _status.json in the same folder: one entry a file; when ok is false, error says which line and what is wrong; fix it and look again. warnings are what LVQ Std Chart skips (label or line methods it does not support yet, say).
 4. To change an indicator, change its file; for a new one, make a new file, and do not rename others' files.
-5. Write nothing outside this folder, and leave OpenBar's settings alone.
+5. Write nothing outside this folder, and leave LVQ Std Chart's settings alone.
 
 ## What works
 
@@ -39,7 +39,7 @@ When the user asks you to write an indicator for OpenBar:
 - label.all, line.all, linefill.all, box.all, polyline.all, and arrays of them like array<line> (for l in lines and l.delete() work).
 - Types of your own: type pivot with a field a line below it (float price, int bar = bar_index, line ln, array<float> xs, or another type of yours); pivot.new(…) takes values in order or by field name, the rest their defaults (worked out at each new), false for a bool; read p.price, change it with p.price := x or +=, chain as p.ln.delete() or pivots.get(0).price; copy with pivot.copy(p) or p.copy(). An object a var holds stays, and so do the objects and arrays in its fields and arrays.
 - Methods: method touch(pivot this, float x) => …, called as p.touch(x); the first parameter can be a type of yours, an array<…>, a line and so on, and methods of one name are told apart by its type.
-- request.security(symbol, tf, expression): the chart's market at a longer interval, and other markets ("BINANCE:ETHUSDT", "ETHUSDT", "TVC:DXY", "US:SPY", ticker.heikinashi("ETHUSDT")) or intervals shorter than the chart's: OpenBar loads those bars in the background and works the script out again as they come. Each bar sees only the bars closed by the time it closes, never the future (with lookahead_on, the one it is in, as TradingView); a replay gets them up to its bar. Dynamic intervals such as input.timeframe or timeframe.from_seconds work. The expression can be numbers as [a, b], with ta.*, inputs, input.source and outer series in it; lookahead and gaps are honored.
+- request.security(symbol, tf, expression): the chart's market at a longer interval, and other markets ("BINANCE:ETHUSDT", "ETHUSDT", "TVC:DXY", "US:SPY", ticker.heikinashi("ETHUSDT")) or intervals shorter than the chart's: LVQ Std Chart loads those bars in the background and works the script out again as they come. Each bar sees only the bars closed by the time it closes, never the future (with lookahead_on, the one it is in, as TradingView); a replay gets them up to its bar. Dynamic intervals such as input.timeframe or timeframe.from_seconds work. The expression can be numbers as [a, b], with ta.*, inputs, input.source and outer series in it; lookahead and gaps are honored.
 - request.security_lower_tf(symbol, tf, expression): the values of a shorter interval inside each bar, oldest first in an array, such as the four 15-minute closes of an hour; [a, b] gives an array each. The interval may not be longer than the chart's (with ignore_invalid_timeframe = true it gives na); only closed bars are in it, and how far back they go depends on the data source.
 - Tables: table.new(position, columns, rows, bgcolor, frame_color, frame_width, border_color, border_width), table.cell(…, text, width, height, text_color, text_halign, text_valign, text_size, bgcolor), cell_set_*, set_position / bgcolor / frame_* / border_*, merge_cells, clear, delete, table.all, or as methods like t.cell(...); the nine position.* places. Tables in Indicator Settings hides them.
 - runtime.error(message) stops the script and its legend says why in red; log.info / warning / error(message, or a "{0}" format and its arguments) keep log entries (the newest 500; pinecheck prints them).

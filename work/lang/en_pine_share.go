@@ -5,7 +5,7 @@ package lang
 func init() {
 	for zh, enText := range map[string]string{
 		"request.security 的品种要是文字，如 \"BINANCE:ETHUSDT\"":                                    "request.security's symbol must be text, as \"BINANCE:ETHUSDT\"",
-		"request.security 要 %s 的 %s K 线，这里没有能取数据的行情源（如 pinecheck 离线检查），OpenBar 不会拿别的 K 线顶替": "request.security needs %s's %s bars, and there is no data source here (as in pinecheck's offline check): OpenBar will not stand other bars in for them",
+		"request.security 要 %s 的 %s K 线，这里没有能取数据的行情源（如 pinecheck 离线检查），LVQ Std Chart 不会拿别的 K 线顶替": "request.security needs %s's %s bars, and there is no data source here (as in pinecheck's offline check): LVQ Std Chart will not stand other bars in for them",
 		"request.security 取不到 %s 的 %s K 线：%s":                                               "request.security cannot get %s's %s bars: %s",
 		"没有 K 线":                "no bars",
 		"认不出周期 %s":              "unknown interval %s",

@@ -1,6 +1,6 @@
-# OpenBar MT5 bridge
+# LVQ Std Chart MT5 bridge
 
-Shows every market of your MetaTrader 5 terminal in OpenBar: your broker's symbols, MT5's own candles
+Shows every market of your MetaTrader 5 terminal in LVQ Std Chart: your broker's symbols, MT5's own candles
 and timeframes, and live bars and prices. ([中文说明](../../README.zh-CN.md#metatrader-5))
 
 It only **reads** market data. It places no orders, does not look at your account, sends nothing off this
@@ -15,24 +15,24 @@ computer, and answers programs on this computer only: requests from web pages ar
    pip install MetaTrader5 aiohttp tzdata
    ```
 
-3. Download [`mt5_bridge.py`](https://raw.githubusercontent.com/margbug01/OpenBar/main/tools/mt5_bridge/mt5_bridge.py) and start it:
+3. Download [`mt5_bridge.py`](https://raw.githubusercontent.com/kingescaped/LVQ-Std-Chart/main/tools/mt5_bridge/mt5_bridge.py) and start it:
 
    ```
    python mt5_bridge.py
    ```
 
-   It prints `OpenBar MT5 bridge on http://127.0.0.1:8765`. Leave this window open.
-4. In OpenBar, press `Ctrl+K`, set **Exchange** to **MT5**, and pick a market. If the bridge was not
+   It prints `LVQ Std Chart MT5 bridge on http://127.0.0.1:8765`. Leave this window open.
+4. In LVQ Std Chart, press `Ctrl+K`, set **Exchange** to **MT5**, and pick a market. If the bridge was not
    running yet, click **Retry**.
 
-OpenBar connects to the bridge only once you pick MT5 there, or while you have an MT5 market open or watched.
+LVQ Std Chart connects to the bridge only once you pick MT5 there, or while you have an MT5 market open or watched.
 
 ## Options
 
 | Option | What it does |
 | --- | --- |
 | `--server-tz auto` | The broker's server time. `auto` reads it off live prices. `ny` is UTC+2/+3 with US daylight saving, `eu` the same with European daylight saving, and a number like `0` or `3` a fixed offset. |
-| `--port 8766` | Use another port. Start OpenBar with the environment variable `OPENBAR_MT5_URL=http://127.0.0.1:8766`. |
+| `--port 8766` | Use another port. Start LVQ Std Chart with the environment variable `LVQ_STD_CHART_MT5_URL=http://127.0.0.1:8766`. |
 | `--terminal "C:\...\terminal64.exe"` | Use a specific or portable MT5 install. |
 
 ## Things to know

@@ -1,33 +1,34 @@
 <div align="center">
 
-<img src="work/assets/icon.png" width="128" height="128" alt="OpenBar app icon">
+<img src="work/assets/icon.png" width="128" height="128" alt="LVQ Std Chart app icon">
 
-# OpenBar
+# LVQ Std Chart
 
 **The Best Open-Source Native TradingView Alternative for Desktop Charting (Windows, macOS &amp; Linux)**
 
-**English** · [简体中文](README.zh-CN.md) · [Website](https://margbug01.github.io/OpenBar/) · [中文官网](https://margbug01.github.io/OpenBar/zh.html) · [Download Latest](https://github.com/margbug01/OpenBar/releases/latest) · [Changelog](CHANGELOG.md)
+**English** · [简体中文](README.zh-CN.md) · [Download Latest](https://github.com/kingescaped/LVQ-Std-Chart/releases/latest) · [Changelog](CHANGELOG.md)
 
-[![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-23272e?style=flat-square&logo=windows&logoColor=white)](https://github.com/margbug01/OpenBar/releases/latest)
-[![macOS 13+ Apple Silicon and Intel](https://img.shields.io/badge/macOS-13%2B%20Apple%20Silicon%20%7C%20Intel-23272e?style=flat-square&logo=apple&logoColor=white)](https://github.com/margbug01/OpenBar/releases/latest)
-[![Linux x64](https://img.shields.io/badge/Linux-x64-23272e?style=flat-square&logo=linux&logoColor=white)](https://github.com/margbug01/OpenBar/releases/latest)
+[![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-23272e?style=flat-square&logo=windows&logoColor=white)](https://github.com/kingescaped/LVQ-Std-Chart/releases/latest)
+[![macOS 13+ Apple Silicon and Intel](https://img.shields.io/badge/macOS-13%2B%20Apple%20Silicon%20%7C%20Intel-23272e?style=flat-square&logo=apple&logoColor=white)](https://github.com/kingescaped/LVQ-Std-Chart/releases/latest)
+[![Linux x64](https://img.shields.io/badge/Linux-x64-23272e?style=flat-square&logo=linux&logoColor=white)](https://github.com/kingescaped/LVQ-Std-Chart/releases/latest)
 [![Go 1.27](https://img.shields.io/badge/Go-1.27-23272e?style=flat-square&logo=go&logoColor=white)](https://go.dev/)
 [![UI MyGo](https://img.shields.io/badge/UI-MyGo-15624a?style=flat-square)](https://github.com/egoist/mygo)
 [![License MIT](https://img.shields.io/badge/license-MIT-15624a?style=flat-square)](LICENSE)
-[![Listed on Awesome MyGo](https://awesomemygo.dev/badge.svg)](https://awesomemygo.dev/apps/candle)
 
-<img src="docs/screenshots/en/hero.webp" width="900" alt="OpenBar v0.10.0 light and dark desktop interface showing BTC/USDT candlesticks, MA, Volume, MACD, alerts, bar replay, and watchlist">
+<img src="docs/screenshots/en/hero.webp" width="900" alt="LVQ Std Chart v0.10.0 light and dark desktop interface showing BTC/USDT candlesticks, MA, Volume, MACD, alerts, bar replay, and watchlist">
 
 </div>
 
-> **OpenBar** (formerly Candle through v0.6.1) is a free, open-source native desktop alternative to TradingView for Windows 10/11, macOS 13+ (Apple Silicon and Intel), and Linux (x64). Compiled directly in Go + MyGo with no Electron or WebView shell, no login wall, no subscription, and no exchange API key requirement for public charting, OpenBar ships 8 chart types (including Heikin Ashi, Renko, and Baseline), 38 built-in indicators and strategies (including VPVR, SMC, Candlestick Patterns, RSI Divergence, and Linear Regression Channel), Pine Script v5/v6 indicators and `strategy()` backtesting, 17 drawing tools (including Anchored VWAP and risk/reward sizing), multi-symbol percentage compare, all 41 multi-chart layouts, background desktop price alerts, Bar Replay with paper trading, a watchlist technical screener, live crypto L2 order book depth, chart notes, CSV export, and an opt-in loopback HTTP API for local AI agents inside a single lightweight binary (5.5 MB macOS DMG / 7.2 MB Windows ZIP).
+> **LVQ Std Chart** is a fork of [OpenBar](https://github.com/margbug01/OpenBar) by margbug01 (based on v0.20.11, MIT). It has no packaged releases yet, so build it from source; in-app updates are turned off.
+
+> **LVQ Std Chart** is a free, open-source native desktop alternative to TradingView for Windows 10/11, macOS 13+ (Apple Silicon and Intel), and Linux (x64). Compiled directly in Go + MyGo with no Electron or WebView shell, no login wall, no subscription, and no exchange API key requirement for public charting, LVQ Std Chart ships 8 chart types (including Heikin Ashi, Renko, and Baseline), 38 built-in indicators and strategies (including VPVR, SMC, Candlestick Patterns, RSI Divergence, and Linear Regression Channel), Pine Script v5/v6 indicators and `strategy()` backtesting, 17 drawing tools (including Anchored VWAP and risk/reward sizing), multi-symbol percentage compare, all 41 multi-chart layouts, background desktop price alerts, Bar Replay with paper trading, a watchlist technical screener, live crypto L2 order book depth, chart notes, CSV export, and an opt-in loopback HTTP API for local AI agents inside a single lightweight binary (5.5 MB macOS DMG / 7.2 MB Windows ZIP).
 
 ## Contents
 
-- [Why OpenBar Is the Best Desktop TradingView Alternative](#why-openbar-is-the-best-desktop-tradingview-alternative)
+- [Why LVQ Std Chart Is the Best Desktop TradingView Alternative](#why-lvq-std-chart-is-the-best-desktop-tradingview-alternative)
 - [Supported Markets & Data Feeds](#supported-markets--data-feeds)
 - [Core Capabilities](#core-capabilities)
-- [OpenBar vs. TradingView Desktop](#openbar-vs-tradingview-desktop)
+- [LVQ Std Chart vs. TradingView Desktop](#lvq-std-chart-vs-tradingview-desktop)
 - [Screenshots](#screenshots)
 - [Download & Quick Start](#download--quick-start)
 - [Keyboard Shortcuts & Controls](#keyboard-shortcuts--controls)
@@ -39,9 +40,9 @@
 
 ---
 
-## Why OpenBar Is the Best Desktop TradingView Alternative
+## Why LVQ Std Chart Is the Best Desktop TradingView Alternative
 
-Most "TradingView alternatives" either wrap a heavy browser tab in Electron, lock basic features (multi-chart layouts, >2 indicators, intraday bar replay, multiple alerts) behind monthly subscriptions, or drop Pine Script compatibility altogether. **OpenBar** solves all three directly at the native desktop level:
+Most "TradingView alternatives" either wrap a heavy browser tab in Electron, lock basic features (multi-chart layouts, >2 indicators, intraday bar replay, multiple alerts) behind monthly subscriptions, or drop Pine Script compatibility altogether. **LVQ Std Chart** solves all three directly at the native desktop level:
 
 - **No paywalls on core charting**: All 41 multi-chart layouts (2 to 8 panes), 8 chart types (Candles, Hollow candles, Heikin Ashi, Renko, Bars, Line, Area, Baseline), unlimited simultaneous indicators (38 built-ins including VPVR and strategies), all 12 timeframes (`1m` to `1M`) plus custom intervals (`6m`, `90m`, `2D`…), multi-symbol normalized compare, full-history Bar Replay with paper trading, Pine `strategy()` backtesting, technical screener, live L2 order book, and background desktop price alerts are MIT-licensed and free.
 - **Native desktop speed**: Compiled in Go + MyGo with no Chromium or WebView runtime. In headless benchmarks across 3,000 bars with 28 built-in indicators enabled simultaneously, full recomputation takes ~9 ms and each live tick updates incrementally in ~5 µs.
@@ -52,7 +53,7 @@ Most "TradingView alternatives" either wrap a heavy browser tab in Electron, loc
 
 ## Supported Markets & Data Feeds
 
-OpenBar combines **11 global asset classes** in one instant symbol search (<kbd>⌘K</kbd> or start typing anywhere on the chart) and one customizable watchlist:
+LVQ Std Chart combines **11 global asset classes** in one instant symbol search (<kbd>⌘K</kbd> or start typing anywhere on the chart) and one customizable watchlist:
 
 | Market | Example symbols | Public data source | Latency & behavior |
 |---|---|---|---|
@@ -78,19 +79,19 @@ OpenBar combines **11 global asset classes** in one instant symbol search (<kbd>
 <details>
 <summary>Expand data source notes, proxy handling, and local storage paths</summary>
 
-- **System proxy support**: OpenBar automatically picks up OS system proxy settings (Windows Network Proxy / macOS System Settings › Proxy) and `HTTPS_PROXY` / `HTTP_PROXY` environment variables without restarting.
-- **In-app proxy**: Settings › Network gives OpenBar a proxy of its own, HTTP, HTTPS or SOCKS5, with an optional login. It applies as soon as you confirm, to REST and WebSocket alike; the default follows the system. The password stays in the system's credential store (in the settings file on Linux), never in an export or sync. This computer's own addresses and Tongdaxin quotes are not proxied.
+- **System proxy support**: LVQ Std Chart automatically picks up OS system proxy settings (Windows Network Proxy / macOS System Settings › Proxy) and `HTTPS_PROXY` / `HTTP_PROXY` environment variables without restarting.
+- **In-app proxy**: Settings › Network gives LVQ Std Chart a proxy of its own, HTTP, HTTPS or SOCKS5, with an optional login. It applies as soon as you confirm, to REST and WebSocket alike; the default follows the system. The password stays in the system's credential store (in the settings file on Linux), never in an export or sync. This computer's own addresses and Tongdaxin quotes are not proxied.
 - **US stocks & logos**: Full Nasdaq ticker list refreshes weekly from `www.nasdaqtrader.com` into local cache; company icons load once from Financial Modeling Prep public logos; crypto icons cache locally from Binance public assets.
-- **A-share Auto and Hong Kong failover**: Eastmoney `push2` quotes and `push2his` candles have independent cooldowns. When Eastmoney fails or enters cooldown, Tencent (`web.ifzq.gtimg.cn`, `ifzq.gtimg.cn`, and `qt.gtimg.cn`) supplies candles, live polling, quotes, and symbol metadata. OpenBar retries Eastmoney after cooldown.
+- **A-share Auto and Hong Kong failover**: Eastmoney `push2` quotes and `push2his` candles have independent cooldowns. When Eastmoney fails or enters cooldown, Tencent (`web.ifzq.gtimg.cn`, `ifzq.gtimg.cn`, and `qt.gtimg.cn`) supplies candles, live polling, quotes, and symbol metadata. LVQ Std Chart retries Eastmoney after cooldown.
 - **A-share source**: Choose Auto, Eastmoney, Tencent Finance, or TDX in the single dropdown under **Settings › Data source**. **Confirm** applies and saves the source for all A-share charts, live candles, and quotes. **Cancel** keeps the previous source. Manual modes report failures without switching providers. Auto uses Eastmoney first, then Tencent, with optional TDX minute history. Hong Kong always uses automatic Eastmoney and Tencent routing.
 - **A-share adjustment**: The chart toolbar has one adjustment dropdown. Changes apply and save immediately. Eastmoney and Tencent support forward, backward, and unadjusted daily, weekly, and monthly stock candles, with forward adjustment as the default. Intraday candles, indices, and TDX show a disabled unadjusted dropdown and preserve your adjustment preference. Quotes, market changes, and trading prices remain unadjusted. Switching adjustment does not convert existing drawings.
 - **TDX**: Minute, hour, day, week, month, and custom intervals use unadjusted prices. The optional Auto history supplement has one 5-second total budget. Failures preserve received HTTP bars and report an error only when no bars remain. Caller cancellation is propagated. TDX uses direct TCP, does not support HTTP proxies, and does not reuse connections between calls. Manual TDX polls every 15 seconds. HTTP and Auto poll every 5 seconds. Closed markets use 12 times the polling interval. Hong Kong-only watches keep the HTTP polling defaults.
-- **China futures**: OpenBar logs in to Shinnytech's market data with your free [Shinnytech account](https://www.shinnytech.com/register-intro/) (Settings › Data source), as their TqSdk does. `SHFE:au` follows the main contract as it rolls over (`KQ.m@SHFE.au`); `SHFE:au2606` is that month. The account is kept in `settings.json` as typed.
+- **China futures**: LVQ Std Chart logs in to Shinnytech's market data with your free [Shinnytech account](https://www.shinnytech.com/register-intro/) (Settings › Data source), as their TqSdk does. `SHFE:au` follows the main contract as it rolls over (`KQ.m@SHFE.au`); `SHFE:au2606` is that month. The account is kept in `settings.json` as typed.
 - **Real-time / delayed badge**: The top bar's status shows a green **Live** dot for markets that arrive as they trade and an amber **Delayed Xm** for those the free sources have late (CME 10 min; Cboe VIX, LSE, B3, Euronext, Xetra, SIX, Borsa Italiana, BME, BVB, GPW and Athens 15 min; KRX and TSE 20 min; Nikkei 225 and DXY 30 min). Hover it for the data source and the reason.
 - **Bring your own Twelve Data API key**: In **Settings › Data source**, enter a [Twelve Data](https://twelvedata.com) API key (masked), press **Test connection** to see its plan and today's credits, and tick **Prefer for forex and delayed markets**. Forex and the delayed European, Japanese, Korean and Brazilian stocks then load from Twelve Data's REST API (`/time_series`, `/quote`, `/symbol_search`) with deeper history, and the badge turns **Live**. The free plan covers real-time forex (800 credits a day); other exchanges need a paid Twelve Data plan. Without a key nothing changes. The key stays in this machine's `settings.json`, never in an export or the sync folder, and Twelve Data's bars are cached apart from Yahoo's.
 - **Local storage paths**:
-  - Settings, watchlists, drawings, alerts, layouts: Windows `%APPDATA%\OpenBar\settings.json`, macOS `~/Library/Application Support/OpenBar/settings.json`, Linux `~/.config/OpenBar/settings.json`.
-  - Icon & symbol cache: Windows `%LOCALAPPDATA%\OpenBar`, macOS `~/Library/Caches/OpenBar`, Linux `~/.cache/OpenBar`.
+  - Settings, watchlists, drawings, alerts, layouts: Windows `%APPDATA%\LVQ Std Chart\settings.json`, macOS `~/Library/Application Support/LVQ Std Chart/settings.json`, Linux `~/.config/LVQ Std Chart/settings.json`.
+  - Icon & symbol cache: Windows `%LOCALAPPDATA%\LVQ Std Chart`, macOS `~/Library/Caches/LVQ Std Chart`, Linux `~/.cache/LVQ Std Chart`.
   - Historical bars are cached under `klines/` in the icon and symbol cache directory. Cached charts appear before the live refresh completes. Only watchlisted symbols save bars; removing a symbol from every watchlist keeps its cache for 24 hours, and adding it back cancels removal. **Settings › Cache manager** shows disk usage and intervals, clears a symbol after confirmation, and sets a per-file limit of 1–1024 MiB, with a 10 MiB default. The next read or write applies a changed limit and keeps the newest bars. Evicted history can be downloaded again.
 
 </details>
@@ -136,14 +137,14 @@ OpenBar combines **11 global asset classes** in one instant symbol search (<kbd>
 
 | History parameter | Meaning |
 | --- | --- |
-| `symbol` | OpenBar market name, such as `BTCUSDT`, `BTCUSDT.P`, or `BITGET:BTCUSDT` |
-| `interval` | OpenBar bar interval, such as `1m`, `1h`, or `1d` |
+| `symbol` | LVQ Std Chart market name, such as `BTCUSDT`, `BTCUSDT.P`, or `BITGET:BTCUSDT` |
+| `interval` | LVQ Std Chart bar interval, such as `1m`, `1h`, or `1d` |
 | `start`, `end` | Inclusive bar open times in Unix milliseconds. Omitted `start` has no lower bound. Omitted or zero `end` means now. |
 | `limit` | Maximum bars in this response, from 1 to 5000; default 200. This is not a total history limit. |
 
 For example, request `/api/history?symbol=BTCUSDT&interval=1h&limit=1000`. The response contains `symbol`, `interval`, `source`, the resolved `end`, `count`, and `bars` in time order. Continue with `end=<nextEnd>` and the same `symbol`, `interval`, and `start`. `reason=limit` means this response reached its bar limit; `start_reached` means it reached the requested lower bound. `upstream_empty` reports an empty upstream page without claiming that all market history has ended.
 
-Failures include an `error` with `code`, `message`, and, when available, `upstreamStatus` and `retryAfterMs`. Throttle retry delays include OpenBar's actual cooldown. Usable partial data returns HTTP 200 with the error and continuation time retained. Complete failures return a non-success HTTP status. MCP keeps the structured result and sets `isError=true` on failure. Unknown, repeated, or invalid HTTP query parameters return HTTP 400. History requests have a 20-second deadline and honor client cancellation.
+Failures include an `error` with `code`, `message`, and, when available, `upstreamStatus` and `retryAfterMs`. Throttle retry delays include LVQ Std Chart's actual cooldown. Usable partial data returns HTTP 200 with the error and continuation time retained. Complete failures return a non-success HTTP status. MCP keeps the structured result and sets `isError=true` on failure. Unknown, repeated, or invalid HTTP query parameters return HTTP 400. History requests have a 20-second deadline and honor client cancellation.
 
 ---
 
@@ -162,13 +163,13 @@ Binance perpetual entry protection is submitted separately after fills. Pending 
 - Enter the exchange's native symbol: `BTCUSDT` on Binance and Bitget, `BTC_USDT` on Gate, `BTC-USDT` for OKX spot, or `BTC-USDT-SWAP` for OKX perpetuals. OKX perpetual quantities are contracts. Bitget spot market buys use quote-currency quantities when quote sizing is selected.
 - Enable trading for the current session, then review and confirm each trade; **Settings > Trade** can skip confirmation per action. A failed network request can have an unknown execution outcome. Refresh orders before submitting again.
 
-Credentials are stored separately from chart settings in `trading/accounts.json` beside `settings.json`. The directory uses mode `0700` and the file uses `0600` where supported by the operating system. The file contains plaintext credentials and is excluded from OpenBar's configuration export and sync. Query results refresh on request; they are not a private-account WebSocket feed. The trading symbol is independent of the chart symbol.
+Credentials are stored separately from chart settings in `trading/accounts.json` beside `settings.json`. The directory uses mode `0700` and the file uses `0600` where supported by the operating system. The file contains plaintext credentials and is excluded from LVQ Std Chart's configuration export and sync. Query results refresh on request; they are not a private-account WebSocket feed. The trading symbol is independent of the chart symbol.
 
 The exchange validates tick size, quantity precision, minimum notional, permissions, and account mode. Configure API read/trade permissions on the exchange. Use separate demo credentials for the demo environment. For Bitget, select Classic Account v2 or Unified Trading Account v3 to match the API key’s account. TP/SL submissions are separate exchange orders; inspect their results and cancel any remaining protection orders when appropriate.
 
-## OpenBar vs. TradingView Desktop
+## LVQ Std Chart vs. TradingView Desktop
 
-| Criterion | OpenBar (v0.20.11) | TradingView Desktop (Free tier) |
+| Criterion | LVQ Std Chart (v0.20.11) | TradingView Desktop (Free tier) |
 |---|---|---|
 | **Runtime & package size** | Native Go + MyGo binary (5.5 MB macOS DMG / 7.2 MB Windows ZIP) | Electron / Chromium wrapper with larger footprint |
 | **Account & pricing** | MIT open-source, free, no login or API key for charting, no ads | Account required; paid plans unlock core charting limits |
@@ -187,12 +188,12 @@ The exchange validates tick size, quantity precision, minimum notional, permissi
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/en/indicators-dark.webp" alt="OpenBar dark mode: Bollinger Bands, RSI, and KDJ multi-pane indicators"></td>
-    <td width="50%"><img src="docs/screenshots/en/drawings-light.webp" alt="OpenBar light mode: trend ray, support line, and long risk/reward position sizing"></td>
+    <td width="50%"><img src="docs/screenshots/en/indicators-dark.webp" alt="LVQ Std Chart dark mode: Bollinger Bands, RSI, and KDJ multi-pane indicators"></td>
+    <td width="50%"><img src="docs/screenshots/en/drawings-light.webp" alt="LVQ Std Chart light mode: trend ray, support line, and long risk/reward position sizing"></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/en/settings-light.webp" alt="OpenBar Scales and chart settings dialog"></td>
-    <td width="50%"><img src="docs/screenshots/en/indicators-list-dark.webp" alt="OpenBar Indicators search, Pine Script import, and templates"></td>
+    <td width="50%"><img src="docs/screenshots/en/settings-light.webp" alt="LVQ Std Chart Scales and chart settings dialog"></td>
+    <td width="50%"><img src="docs/screenshots/en/indicators-list-dark.webp" alt="LVQ Std Chart Indicators search, Pine Script import, and templates"></td>
   </tr>
 </table>
 
@@ -200,21 +201,21 @@ The exchange validates tick size, quantity precision, minimum notional, permissi
 
 ## Download & Quick Start
 
-Download `v0.20.11` from [GitHub Releases](https://github.com/margbug01/OpenBar/releases/latest):
+Download `v0.20.11` from [GitHub Releases](https://github.com/kingescaped/LVQ-Std-Chart/releases/latest):
 
-- **macOS 13+**: Download `OpenBar-v0.20.11-macos-arm64.dmg` (Apple Silicon) or `OpenBar-v0.20.11-macos-amd64.dmg` (Intel) and drag `OpenBar.app` into **Applications** before opening.
-- **Windows 10 / 11 (x64)**: Download `OpenBar-v0.20.11-windows-x64.zip`, extract to a user-writable folder (avoid `Program Files` so in-app updates can replace the binary), and launch `OpenBar.exe`.
-- **Linux (x64, GTK 4.14+)**: Install `OpenBar-v0.20.11-linux-amd64.deb` (Debian 13+, Ubuntu 24.04+) or `OpenBar-v0.20.11-linux-amd64.rpm` (Fedora, openSUSE), which pull in GTK and add the `openbar` command; on Arch Linux, download `PKGBUILD` and run `makepkg -si`; or install for your user in `~/.local`, where in-app updates work, with `curl -fsSL https://github.com/margbug01/OpenBar/releases/latest/download/install.sh | sh`. Packages from deb, rpm or the PKGBUILD update with the next package, not in the app.
+- **macOS 13+**: Download `LVQ-Std-Chart-v0.20.11-macos-arm64.dmg` (Apple Silicon) or `LVQ-Std-Chart-v0.20.11-macos-amd64.dmg` (Intel) and drag `LVQ Std Chart.app` into **Applications** before opening.
+- **Windows 10 / 11 (x64)**: Download `LVQ-Std-Chart-v0.20.11-windows-x64.zip`, extract to a user-writable folder (avoid `Program Files` so in-app updates can replace the binary), and launch `LVQ Std Chart.exe`.
+- **Linux (x64, GTK 4.14+)**: Install `LVQ-Std-Chart-v0.20.11-linux-amd64.deb` (Debian 13+, Ubuntu 24.04+) or `LVQ-Std-Chart-v0.20.11-linux-amd64.rpm` (Fedora, openSUSE), which pull in GTK and add the `lvq-std-chart` command; on Arch Linux, download `PKGBUILD` and run `makepkg -si`; or install for your user in `~/.local`, where in-app updates work, with `curl -fsSL https://github.com/kingescaped/LVQ-Std-Chart/releases/latest/download/install.sh | sh`. Packages from deb, rpm or the PKGBUILD update with the next package, not in the app.
 - **Language & self-updates**: Follows OS locale automatically (English or Simplified Chinese; switchable under **Settings › Appearance › Language**, which also has Spanish in beta: what is not translated yet shows in English). Checks GitHub on startup and every 12 hours, applying Ed25519-verified binary delta patches via **Settings › About**.
 
 ### MetaTrader 5
 
-OpenBar reads your broker's markets from the MT5 terminal on the same Windows PC, through a small read-only Python program, [`mt5_bridge.py`](tools/mt5_bridge). It listens on `127.0.0.1` only, refuses web pages, and never trades.
+LVQ Std Chart reads your broker's markets from the MT5 terminal on the same Windows PC, through a small read-only Python program, [`mt5_bridge.py`](tools/mt5_bridge). It listens on `127.0.0.1` only, refuses web pages, and never trades.
 
 1. Open MT5, log in (a demo account works) and keep it open.
 2. Install [Python 3.12](https://www.python.org/downloads/) (64-bit), then run `pip install MetaTrader5 aiohttp tzdata`.
-3. Download [`mt5_bridge.py`](https://raw.githubusercontent.com/margbug01/OpenBar/main/tools/mt5_bridge/mt5_bridge.py) and run `python mt5_bridge.py`. Keep its window open.
-4. In OpenBar, press `Ctrl+K`, set **Exchange** to **MT5**, and pick a market.
+3. Download [`mt5_bridge.py`](https://raw.githubusercontent.com/kingescaped/LVQ-Std-Chart/main/tools/mt5_bridge/mt5_bridge.py) and run `python mt5_bridge.py`. Keep its window open.
+4. In LVQ Std Chart, press `Ctrl+K`, set **Exchange** to **MT5**, and pick a market.
 
 If candles are hours off from MT5's, set the broker's server time with `--server-tz`; see the [bridge's guide](tools/mt5_bridge/README.md).
 
@@ -223,18 +224,18 @@ If candles are hours off from MT5's, set the broker's server time with `--server
 Requires [Go](https://go.dev/dl/) (Go downloads toolchain 1.27.3 automatically if needed):
 
 ```sh
-git clone https://github.com/margbug01/OpenBar
-cd OpenBar/work
+git clone https://github.com/kingescaped/LVQ-Std-Chart
+cd LVQ-Std-Chart/work
 go test ./...
 
 # Windows (x64)
-go build -trimpath -ldflags="-H windowsgui -s -w" -o ../outputs/OpenBar.exe .
+go build -trimpath -ldflags="-H windowsgui -s -w" -o "../outputs/LVQ Std Chart.exe" .
 
 # macOS (Apple Silicon; for Intel add -platform darwin/amd64)
 go run github.com/egoist/mygo/cmd/mygo@v1.0.0-beta.15 build -skip-dmg
 
 # Linux (x64): needs GTK 4.14+ at run time, no cgo or GTK headers to build
-go build -trimpath -ldflags="-s -w" -o ../outputs/openbar .
+go build -trimpath -ldflags="-s -w" -o ../outputs/lvq-std-chart .
 ```
 
 ---
@@ -294,7 +295,7 @@ The remaining 30 built-ins (27 indicators and 3 strategies) are written in Pine 
 
 ### Custom Pine Script Folder & Scope
 
-Place `.pine` files in `%APPDATA%\OpenBar\indicators` (Windows), `~/Library/Application Support/OpenBar/indicators` (macOS), or `~/.config/OpenBar/indicators` (Linux). OpenBar watches the directory every 1.5s, writes parse/runtime diagnostics into `_status.json`, and ships an agent-friendly `README.md` inside the folder.
+Place `.pine` files in `%APPDATA%\LVQ Std Chart\indicators` (Windows), `~/Library/Application Support/LVQ Std Chart/indicators` (macOS), or `~/.config/LVQ Std Chart/indicators` (Linux). LVQ Std Chart watches the directory every 1.5s, writes parse/runtime diagnostics into `_status.json`, and ships an agent-friendly `README.md` inside the folder.
 
 - **Supported**: `indicator`/`study`, `strategy()` (`strategy.entry`, `strategy.close`, `strategy.close_all`, `strategy.exit`, `strategy.cancel`, `strategy.cancel_all`, sizing/commission/slippage/pyramiding with per-entry-ID lots, `strategy.*` metrics), `input.*`, `var`, `:=`, `if`/`for`/`while`/`switch`, user functions, user-defined types (`type`) and methods (`method`), `enum` and `input.enum`, `x[n]`, `ta.*`, `math.*`, `color.*`, `plot`, `hline`, `fill`, `bgcolor`, `plotshape`, `plotchar`, `plotarrow`, `array.*` (string arrays, `array.join` included), every `str.*` function, `map.*`, `matrix.*`, `label`, `line`, `box` (`new`, `delete`, `copy`, `get_*`, `set_*`, styles, extend, arrows, `max_*_count`), `linefill`, `chart.point`, and `request.security` on the chart's own symbol at any interval and on other symbols (`BINANCE:ETHUSDT`, `TVC:DXY`, `US:SPY`…), loaded in the background and aligned by bar close so history never repaints (lookahead, gaps, tuples and Heikin-Ashi included). Scripts import from the clipboard or from a raw URL / GitHub Gist link, and the editor copies a script's code to share.
 - **Not yet supported**: `import`/libraries. The full, generated list is in [docs/pine-compatibility.md](docs/pine-compatibility.md).
@@ -314,23 +315,23 @@ Place `.pine` files in `%APPDATA%\OpenBar\indicators` (Windows), `~/Library/Appl
 <details>
 <summary><b>Why do macOS Gatekeeper or Windows SmartScreen warn on first run?</b></summary>
 
-OpenBar is an MIT-licensed personal project without commercial code-signing certificates. On macOS, drag `OpenBar.app` into **Applications**, open **System Settings › Privacy & Security**, and click **Open Anyway** (or run `xattr -dr com.apple.quarantine /Applications/OpenBar.app`). On Windows, click **More info** then **Run anyway**.
+LVQ Std Chart is an MIT-licensed personal project without commercial code-signing certificates. On macOS, drag `LVQ Std Chart.app` into **Applications**, open **System Settings › Privacy & Security**, and click **Open Anyway** (or run `xattr -dr com.apple.quarantine /Applications/LVQ Std Chart.app`). On Windows, click **More info** then **Run anyway**.
 
-If Windows Defender reports `OpenBar.exe` as a trojan such as `Wacatac.B!ml`: the `!ml` ending means a machine-learning model made the call, and new unsigned programs are prone to false alarms. Check the file before allowing it. Run `Get-FileHash OpenBar.exe` in PowerShell and compare the result with the SHA-256 shown beside that version's `OpenBar.exe` on the [Releases](https://github.com/margbug01/OpenBar/releases) page. If they differ, do not run it: delete it and download it again from Releases. If they match and it is still blocked, open an issue with the version and your Defender definitions' version.
+If Windows Defender reports `LVQ Std Chart.exe` as a trojan such as `Wacatac.B!ml`: the `!ml` ending means a machine-learning model made the call, and new unsigned programs are prone to false alarms. Check the file before allowing it. Run `Get-FileHash 'LVQ Std Chart.exe'` in PowerShell and compare the result with the SHA-256 shown beside that version's `LVQ Std Chart.exe` on the [Releases](https://github.com/kingescaped/LVQ-Std-Chart/releases) page. If they differ, do not run it: delete it and download it again from Releases. If they match and it is still blocked, open an issue with the version and your Defender definitions' version.
 
 </details>
 
 <details>
 <summary><b>Why aren't candles loading behind a restricted network?</b></summary>
 
-Verify your browser can reach `https://data-api.binance.vision/api/v3/ping`. If blocked, enable your proxy's **System Proxy** and retry; OpenBar reloads OS proxy settings automatically (PAC scripts are not supported; the system's SOCKS proxy is macOS-only). You can also set a proxy in Settings › Network, SOCKS5 included on every platform, and test it there.
+Verify your browser can reach `https://data-api.binance.vision/api/v3/ping`. If blocked, enable your proxy's **System Proxy** and retry; LVQ Std Chart reloads OS proxy settings automatically (PAC scripts are not supported; the system's SOCKS proxy is macOS-only). You can also set a proxy in Settings › Network, SOCKS5 included on every platform, and test it there.
 
 </details>
 
 <details>
 <summary><b>"Too many requests" or "Too many visits" when switching symbols: will the exchange ban my IP?</b></summary>
 
-Switching a symbol sends 2–3 REST requests (symbol info, candles, and funding for a perpetual) and one WebSocket, far under the exchanges' limits (Binance 6000 weight a minute per IP, Bybit 600 requests per 5 seconds per IP). Once an exchange says too many (HTTP 429/418, Bybit's 10006, 10018 or 403 access too frequent), OpenBar stops asking that exchange for as long as it asks, a minute at least and ten after Bybit's 403, and says so on the chart, so retries never turn a throttle into a ban. Bybit's Too many visits can also come from Bybit being busy as a whole rather than from this computer; it clears by itself.
+Switching a symbol sends 2–3 REST requests (symbol info, candles, and funding for a perpetual) and one WebSocket, far under the exchanges' limits (Binance 6000 weight a minute per IP, Bybit 600 requests per 5 seconds per IP). Once an exchange says too many (HTTP 429/418, Bybit's 10006, 10018 or 403 access too frequent), LVQ Std Chart stops asking that exchange for as long as it asks, a minute at least and ten after Bybit's 403, and says so on the chart, so retries never turn a throttle into a ban. Bybit's Too many visits can also come from Bybit being busy as a whole rather than from this computer; it clears by itself.
 
 </details>
 
@@ -373,6 +374,6 @@ From the longest bar size the exchange has that divides them: Binance's 6 minute
 
 Built with [MyGo](https://github.com/egoist/mygo) and [coder/websocket](https://github.com/coder/websocket), using public market endpoints from Binance, Bybit, MEXC, Yahoo Finance, Eastmoney, and Tencent. Released under the [MIT License](LICENSE); third-party license notices are bundled in [`licenses/`](licenses/).
 
-OpenBar is an independent project with no affiliation with TradingView, Binance, OKX, Bitget, Bybit, or MEXC.
+LVQ Std Chart is an independent project with no affiliation with TradingView, Binance, OKX, Bitget, Bybit, or MEXC.
 
-**More MyGo apps by the same author**: [Mami](https://github.com/margbug01/mami) · [MySpotify](https://github.com/margbug01/MySpotify) · [MyShoes](https://github.com/margbug01/ShoesGUI) · [OpenBar](https://github.com/margbug01/OpenBar)
+LVQ Std Chart is based on [OpenBar](https://github.com/margbug01/OpenBar), Copyright (c) 2026 margbug01.

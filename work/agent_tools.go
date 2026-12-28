@@ -111,13 +111,13 @@ func (a *application) handleAPIPine(w http.ResponseWriter, r *http.Request) {
 }
 
 func init() {
-	symbol := map[string]any{"type": "string", "description": "OpenBar market name; the active chart's symbol when omitted"}
+	symbol := map[string]any{"type": "string", "description": "LVQ Std Chart market name; the active chart's symbol when omitted"}
 	mcpTools = append(mcpTools,
 		mcpTool{
 			Name:        "chart_update",
 			Description: "Switch the active chart's market or bar interval, following the layout's synchronization settings. Returns the actual symbol and interval shown, including market interval fallbacks.",
 			Schema: mcpObject(map[string]any{
-				"symbol": symbol, "interval": map[string]any{"type": "string", "description": "OpenBar bar interval, for example 1m, 1h or 1d"},
+				"symbol": symbol, "interval": map[string]any{"type": "string", "description": "LVQ Std Chart bar interval, for example 1m, 1h or 1d"},
 			}),
 			Call: func(ctx context.Context, a *application, raw json.RawMessage) (any, error) {
 				var req apiChartRequest
