@@ -1,7 +1,7 @@
 # LVQ Std Chart MT5 bridge
 
 Shows every market of your MetaTrader 5 terminal in LVQ Std Chart: your broker's symbols, MT5's own candles
-and timeframes, and live bars and prices. ([中文说明](../../README.zh-CN.md#metatrader-5))
+and timeframes, and live bars and prices.
 
 It only **reads** market data. It places no orders, does not look at your account, sends nothing off this
 computer, and answers programs on this computer only: requests from web pages are refused.

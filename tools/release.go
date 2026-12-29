@@ -307,7 +307,7 @@ func cmdBump(args []string) error {
 	files := []string{
 		"work/mygo.json",
 		"README.md",
-		"README.zh-CN.md",
+		"README.en.md",
 		"docs/index.html",
 		"docs/zh.html",
 		"docs/llms.txt",
@@ -914,7 +914,7 @@ func cmdCut(args []string) error {
 		"CHANGELOG.md",
 		"work/mygo.json",
 		"README.md",
-		"README.zh-CN.md",
+		"README.en.md",
 		"docs/index.html",
 		"docs/zh.html",
 		"docs/llms.txt",

@@ -13,8 +13,8 @@
 ## Canonical URLs
 - [Homepage (English / Default)](https://kingescaped.github.io/LVQ-Studio-Chart/): Product overview, supported markets table, feature breakdown, LVQ Std Chart vs. TradingView comparison, download links, and FAQ.
 - [Homepage (Chinese)](https://kingescaped.github.io/LVQ-Studio-Chart/zh.html): Simplified Chinese homepage, markets table, features, comparison, downloads, and FAQ.
-- [GitHub Repository & English README (Default)](https://github.com/kingescaped/LVQ-Studio-Chart): Full English technical documentation, keyboard shortcuts, indicator formulas, Pine Script compatibility, and build instructions.
-- [Chinese README](https://github.com/kingescaped/LVQ-Studio-Chart/blob/main/README.zh-CN.md): Full Simplified Chinese technical documentation and release guide.
+- [English README](https://github.com/kingescaped/LVQ-Studio-Chart/blob/main/README.en.md): Full English technical documentation, keyboard shortcuts, indicator formulas, Pine Script compatibility, and build instructions.
+- [GitHub Repository & Vietnamese README (Default)](https://github.com/kingescaped/LVQ-Studio-Chart): Overview, screenshots, build steps and shortcuts in Vietnamese.
 - [Latest Release Downloads (v0.20.11)](https://github.com/kingescaped/LVQ-Studio-Chart/releases/latest): Prebuilt macOS DMGs for Apple Silicon and Intel, Windows x64 ZIP/EXE, Linux x64 deb/rpm, Arch PKGBUILD and install.sh, and signed delta update manifests.
 - [Changelog](https://github.com/kingescaped/LVQ-Studio-Chart/blob/main/CHANGELOG.md): Version-by-version release notes.
 
