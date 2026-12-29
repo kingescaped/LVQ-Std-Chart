@@ -198,6 +198,52 @@ func TestChoosingSpanish(t *testing.T) {
 	shot(t, tt, "es-settings")
 }
 
+// Vietnamese is offered first and leaves no Chinese on the chart, in its
+// settings or in the backtest report; trading terms stay in English.
+func TestChoosingVietnamese(t *testing.T) {
+	t.Cleanup(func() { lang.Set("") })
+	if languages[0].key != defaultLanguage || defaultLanguage != "vi" {
+		t.Fatalf("the first language is %+v, the default %q", languages[0], defaultLanguage)
+	}
+	a := testApp()
+	a.bars = readmeBars(400, 3_600_000)
+	a.lang.choose("vi")
+	a.addIndicator(kindOfMust(t, "strat_ma_cross"))
+	tt := newTester(a, true)
+	check := func(where string) {
+		t.Helper()
+		tt.Frame()
+		tt.Frame()
+		for _, s := range tt.Texts() {
+			if han(s) && s != "简体中文" {
+				t.Errorf("%s: %q", where, s)
+			}
+		}
+	}
+	a.openSettings()
+	check("settings")
+	for _, want := range []string{"Cài đặt", "Giao diện", "Chỉ báo", "Tiếng Việt"} {
+		if !tt.HasText(want) {
+			t.Errorf("no %q", want)
+		}
+	}
+	for _, pg := range settingsPages {
+		a.openSettingsPage(pg.label)
+		check(pg.label)
+	}
+	shot(t, tt, "vi-settings")
+	a.closeSettings(false)
+	a.stratID, a.stratOpen = a.indicators[0].ID, true
+	a.publishUI()
+	check("report")
+	for _, want := range []string{"Danh sách lệnh", "Lãi ròng", "Win rate", "Long"} {
+		if !tt.HasText(want) {
+			t.Errorf("no %q in the report", want)
+		}
+	}
+	shot(t, tt, "vi-report")
+}
+
 func han(s string) bool {
 	for _, r := range s {
 		if unicode.Is(unicode.Han, r) {

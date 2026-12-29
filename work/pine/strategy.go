@@ -18,12 +18,26 @@ type StrategyConfig struct {
 	Slippage        int // in minticks
 	Pyramiding      int
 	ProcessOnClose  bool
+
+	capitalInput int // 1 + the input slot the capital is typed in, 0 when it is fixed
+}
+
+// StrategyWith is the strategy's configuration as it runs with inputs: its
+// capital can be an input of its own, strategy(…, initial_capital =
+// input.float(1000, "Capital")), which TradingView leaves to its Properties.
+func (s *Script) StrategyWith(inputs []float64) StrategyConfig {
+	cfg := s.Strategy
+	if j := cfg.capitalInput - 1; j >= 0 && j < len(inputs) && inputs[j] > 0 {
+		cfg.InitialCapital = inputs[j]
+	}
+	return cfg
 }
 
 // StrategyTrade is one completed round-trip trade produced by a strategy run.
 type StrategyTrade struct {
 	ID        int
 	EntryID   string
+	EntryNote string // the entry order's comment
 	ExitID    string
 	Side      int // +1 long, -1 short
 	Qty       float64
@@ -52,6 +66,19 @@ type StrategySignal struct {
 	Qty     float64 // filled quantity, NaN when the close was all
 	SL, TP  float64 // absolute protective prices from strategy.exit, NaN when none
 	Comment string  // the signal's comment, suitable for an order note
+}
+
+// StrategyLot is one entry still open on the newest bar, with the protective
+// prices that hold on that bar: what live trading keeps on the account.
+type StrategyLot struct {
+	ID      string // strategy.entry's id
+	Comment string
+	Side    int   // +1 long, -1 short
+	Time    int64 // the bar it filled on, Unix ms
+	Price   float64
+	Qty     float64 // what is left of it
+	Full    float64 // what was filled
+	SL, TP  float64 // NaN when none
 }
 
 // StrategyResult holds the backtest summary, open position, closed trades,
@@ -85,6 +112,7 @@ type StrategyResult struct {
 
 	Trades      []StrategyTrade
 	Signals     []StrategySignal
+	Open        []StrategyLot // as the newest bar's own fills left them, before the script ran on it
 	EquityCurve []float64
 	FirstBar    int // the bar EquityCurve begins at: Env.TradeFrom
 }
@@ -131,7 +159,9 @@ type exitOrder struct {
 
 type strategyLot struct {
 	entryID    string
+	entryNote  string
 	qty        float64
+	full       float64 // qty as it was filled
 	entryPrice float64
 	entryFee   float64
 	entryBar   int
@@ -165,6 +195,7 @@ type strategyState struct {
 	exits   []exitOrder
 	trades  []StrategyTrade
 	signals []StrategySignal
+	open    []StrategyLot
 
 	equityCurve                      []float64
 	posSizeHist                      []float64
@@ -382,6 +413,7 @@ func (st *strategyState) openPosition(side int, qty, price float64, barIdx int, 
 	st.lots = append(st.lots, strategyLot{
 		entryID:    id,
 		qty:        qty,
+		full:       qty,
 		entryPrice: price,
 		entryFee:   st.fee(price, qty),
 		entryBar:   barIdx,
@@ -451,6 +483,7 @@ func (st *strategyState) closeLots(entryID string, closeQty, exitPrice float64, 
 		st.trades = append(st.trades, StrategyTrade{
 			ID:        len(st.trades) + 1,
 			EntryID:   lot.entryID,
+			EntryNote: lot.entryNote,
 			ExitID:    exitID,
 			Side:      st.posSide,
 			Qty:       take,
@@ -496,11 +529,21 @@ func (st *strategyState) hasPendingEntry(id string) bool {
 	return false
 }
 
+// awaitsEntry is whether ex protects an entry still to fill: the one it
+// names, or, naming none, one ordered on the same bar. A strategy turning
+// around closes, enters and sets the new stop all at once.
+func (st *strategyState) awaitsEntry(ex exitOrder) bool {
+	if ex.fromEntry != "" {
+		return st.hasPendingEntry(ex.fromEntry)
+	}
+	return slices.ContainsFunc(st.pending, func(ord pendingOrder) bool { return ord.kind == ordEntry && ord.placedBar == ex.placedBar })
+}
+
 func (st *strategyState) pruneExitsForFlat(keepEntryID string, placedBar int) {
 	kept := st.exits[:0]
 	for _, ex := range st.exits {
 		if (keepEntryID != "" && (ex.fromEntry == keepEntryID || (ex.fromEntry == "" && ex.placedBar == placedBar))) ||
-			st.hasPendingEntry(ex.fromEntry) {
+			st.awaitsEntry(ex) {
 			kept = append(kept, ex)
 		}
 	}
@@ -669,6 +712,7 @@ func (st *strategyState) fillEntryOrder(ord pendingOrder, fillPrice float64, bar
 	if !st.openPosition(ord.side, qty, price, barIdx, barTime, ord.id) {
 		return
 	}
+	st.lots[len(st.lots)-1].entryNote = ord.comment
 	sl, tp := st.entryProtection(ord.id, price, tick)
 	st.signals = append(st.signals, StrategySignal{
 		Bar: barIdx, Time: barTime, Kind: "entry", ID: ord.id, Side: ord.side,
@@ -784,7 +828,7 @@ func (st *strategyState) beforeBar(i int, bar market.Bar, tick float64) {
 	for idx := range st.exits {
 		ex := st.exits[idx]
 		if st.posSide == 0 {
-			if st.hasPendingEntry(ex.fromEntry) {
+			if st.awaitsEntry(ex) {
 				kept = append(kept, ex)
 			}
 			continue
@@ -918,6 +962,17 @@ func (st *strategyState) beforeBar(i int, bar market.Bar, tick float64) {
 	}
 }
 
+// openLots is what is open now and the prices protecting it.
+func (st *strategyState) openLots(tick float64) []StrategyLot {
+	var out []StrategyLot
+	for _, lot := range st.lots {
+		sl, tp := st.entryProtection(lot.entryID, st.posAvgPrice, tick)
+		out = append(out, StrategyLot{ID: lot.entryID, Comment: lot.entryNote, Side: st.posSide, Time: lot.entryTime,
+			Price: lot.entryPrice, Qty: lot.qty, Full: lot.full, SL: sl, TP: tp})
+	}
+	return out
+}
+
 // idleBar ends a bar before Env.TradeFrom: what the script ordered on it is
 // dropped.
 func (st *strategyState) idleBar(i int) {
@@ -956,6 +1011,11 @@ func (st *strategyState) afterBar(i int, bar market.Bar, tick float64) {
 	}
 	st.equityCurve[i] = eq
 	st.posSizeHist[i] = float64(st.posSide) * st.posQty
+	st.mark(eq)
+}
+
+// mark takes the account's worth into its deepest fall.
+func (st *strategyState) mark(eq float64) {
 	if eq > st.peakEquity {
 		st.peakEquity = eq
 	}
@@ -1042,9 +1102,54 @@ func (st *strategyState) finalize(bars []market.Bar, env Env, prev *StrategyResu
 		PosEntryID:     st.posEntryID,
 		Trades:         st.trades,
 		Signals:        st.signals,
+		Open:           st.open,
 		EquityCurve:    curve,
 		FirstBar:       env.TradeFrom,
 	}
+}
+
+// Summary is what trades made of capital, curve being the account's worth on
+// each of bars from the first on. The trades have their PnL; it numbers them
+// and fills in the rest.
+func Summary(capital float64, trades []StrategyTrade, curve []float64, bars []market.Bar, first int, intervalMs int64) *StrategyResult {
+	st := &strategyState{cfg: StrategyConfig{InitialCapital: capital}, cash: capital, peakEquity: capital, trades: trades, equityCurve: curve}
+	for i := range trades {
+		tr := &trades[i]
+		st.cash += tr.PnL
+		tr.ID, tr.CumEquity = i+1, st.cash
+		if tr.Entry > 0 && tr.Qty > 0 {
+			tr.ReturnPct = tr.PnL / (tr.Entry * tr.Qty) * 100
+		}
+		st.sumPnL += tr.PnL
+		if tr.PnL > 0 {
+			st.winningTrades++
+			st.grossProfit += tr.PnL
+		} else if tr.PnL < 0 {
+			st.losingTrades++
+			st.grossLoss -= tr.PnL
+		}
+	}
+	last := capital
+	for _, eq := range curve {
+		st.mark(eq)
+		if last > 0 {
+			r := eq/last - 1
+			st.returnCount++
+			st.returnSum += r
+			st.returnSquares += r * r
+		}
+		last = eq
+	}
+	res := st.finalize(bars, Env{IntervalMs: intervalMs}, nil, 0)
+	res.SharpeRatio = computeSharpe(st.returnCount, st.returnSum, st.returnSquares, barsPerYear(bars, first, intervalMs))
+	res.EquityCurve, res.FirstBar = curve, first
+	if len(curve) > 0 { // what is open counts too
+		res.Equity, res.NetProfit = last, last-capital
+		if capital > 0 {
+			res.NetProfitPct = res.NetProfit / capital * 100
+		}
+	}
+	return res
 }
 
 // computeSharpe calculates the annualized Sharpe ratio from per-bar equity returns.
@@ -1151,8 +1256,14 @@ func compileStrategy(c *compiler, a []cx, x *callX) (cx, error) {
 		CommissionType:  "percent",
 		CommissionValue: 0,
 	}
-	if v, ok := konstNum(get("initial_capital"), 10000); ok && v > 0 {
+	capital := get("initial_capital")
+	if v, ok := konstNum(capital, 10000); ok && v > 0 {
 		cfg.InitialCapital = v
+	} else if j := capital.inputNum; j > 0 {
+		cfg.capitalInput = j
+		if v := s.Inputs[j-1].Def; v > 0 {
+			cfg.InitialCapital = v
+		}
 	}
 	if qt, ok := konstStr(get("default_qty_type"), "percent_of_equity"); ok && qt != "" {
 		cfg.DefaultQtyType = qt

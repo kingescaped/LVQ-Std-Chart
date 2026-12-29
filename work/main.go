@@ -4,9 +4,11 @@
 package main
 
 import (
+	"cmp"
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"time"
 	_ "time/tzdata" // the zones the settings offer, on machines without Go
 
@@ -22,6 +24,9 @@ import (
 
 func main() {
 	if !mygo.App.RequestSingleInstanceLock() {
+		return
+	}
+	if slices.Contains(os.Args[1:], quitArg) { // nothing runs that could quit
 		return
 	}
 	hideAppFiles()
@@ -135,24 +140,23 @@ func main() {
 	}
 	// English for those who read no Chinese; Traditional Chinese readers
 	// get OpenBar's Simplified, and MyGo's own controls in Traditional.
-	mygo.App.SetLanguages("en", "zh-Hans", "zh-Hant", "es")
-	// Spanish has English among it still: for those who choose it, not for
-	// every system in Spanish.
-	show := func(tag string) {
-		if mygo.App.ChosenLocale() == "" && tag == "es" {
-			tag = "en"
-		}
-		lang.Set(tag)
-	}
-	a.lang = language{chosen: mygo.App.ChosenLocale, choose: mygo.App.SetLocale}
+	mygo.App.SetLanguages("en", "zh-Hans", "zh-Hant", "es", "vi")
+	// Vietnamese until another is chosen, whatever the system speaks.
+	chosen := func() string { return cmp.Or(mygo.App.ChosenLocale(), defaultLanguage) }
+	show := func(string) { lang.Set(chosen()) }
+	a.lang = language{chosen: chosen, choose: mygo.App.SetLocale}
 	mygo.App.OnLocaleChanged(func(tag string) {
 		show(tag)
 		a.publishUI()
 		a.setMenu()
 	})
-	mygo.App.OnSecondInstance(func([]string, string) {
+	mygo.App.OnSecondInstance(func(args []string, _ string) {
+		if slices.Contains(args, quitArg) {
+			mygo.App.Quit()
+			return
+		}
 		if win != nil {
-			win.Show()
+			a.post(a.bringBack)
 			win.Restore()
 			win.Focus()
 		}
@@ -168,6 +172,14 @@ func main() {
 		})
 		a.mainWindow().os = win
 		win.OnFocus(func() { a.activate(a.mainWindow()) })
+		a.setTray()
+		a.startPhone()
+		win.OnClose(func(e *mygo.CloseEvent) {
+			if !e.Quitting && a.closesToTray() {
+				e.PreventDefault()
+				a.putAway()
+			}
+		})
 		win.OnClosed(func() { // the others go with it, and come back with it
 			a.quitting = true
 			a.shutdown()

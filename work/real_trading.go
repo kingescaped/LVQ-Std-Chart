@@ -149,6 +149,16 @@ func (a *application) loadRealSize(id realIdentity) {
 	a.rememberRealSize()
 	preset := presetOf(a.set.RealSizePresets, realStopScope(id))
 	s := &a.realTrade
+	// Exness trades lots, and at its leverage a share of the funds is a
+	// position that wipes the account out: an order there is always a number
+	// of lots, the smallest until the user picks another.
+	if id.Config.Exchange == trading.Exness {
+		s.SizeMode, s.Amount = "fixed", defaultRealLots
+		if preset.SizeMode == "fixed" && preset.Amount != "" {
+			s.Amount = preset.Amount
+		}
+		return
+	}
 	if preset.SizeMode == "" {
 		s.SizeMode, s.Amount, s.SizePct = defaultRealSizeMode, "", defaultRealSizePct
 		return
@@ -328,6 +338,10 @@ func (a *application) startRealPoll() {
 func (a *application) toggleRealTrading() {
 	s := &a.realTrade
 	if s.On {
+		if a.realLocked() { // turning it off would hold the strategy up
+			a.openBotPanel()
+			return
+		}
 		a.stopRealTrading()
 		return
 	}
@@ -362,6 +376,9 @@ func (a *application) toggleRealTrading() {
 // panel someone is using.
 func (a *application) showRealTradingToolbar() {
 	if a.realTrade.On {
+		if a.realLocked() {
+			a.openBotPanel()
+		}
 		a.refreshRealTrading(true)
 		return
 	}

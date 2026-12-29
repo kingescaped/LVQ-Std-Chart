@@ -137,6 +137,10 @@ type Client struct {
 
 const userAgent = "LVQ-Std-Chart"
 
+// wsProtocol is the subprotocol Exness answers every WebSocket with. It is not
+// in its docs, and a handshake that does not offer it is refused here for it.
+const wsProtocol = "exness-ws-protocol"
+
 // accessPoints are the accounts' Access Points by Gateway, account and key:
 // discovery is rate limited, so each is asked for once a run.
 var accessPoints sync.Map
@@ -256,9 +260,10 @@ func (c *Client) Dial(ctx context.Context, path string) (*websocket.Conn, error)
 	}
 	h := Sign(key, c.Creds.APIKey, "", http.MethodGet, path, nil, c.now())
 	h.Set("User-Agent", userAgent)
-	conn, res, err := websocket.Dial(ctx, u+path, &websocket.DialOptions{HTTPClient: c.HTTP, HTTPHeader: h})
+	conn, res, err := websocket.Dial(ctx, u+path, &websocket.DialOptions{HTTPClient: c.HTTP, HTTPHeader: h, Subprotocols: []string{wsProtocol}})
 	if err != nil {
-		if res != nil && res.Body != nil {
+		// A 101 the handshake check turned down is no reply of the API's.
+		if res != nil && res.Body != nil && res.StatusCode != http.StatusSwitchingProtocols {
 			data, _ := io.ReadAll(io.LimitReader(res.Body, 1<<16))
 			return nil, parseError(res.StatusCode, data)
 		}

@@ -21,7 +21,7 @@ import (
 // of go build, or a copy where it cannot write (still in the disk image), can
 // only point to the releases page.
 
-const releasesPage = "https://github.com/kingescaped/LVQ-Std-Chart/releases"
+const releasesPage = "https://github.com/kingescaped/LVQ-Studio-Chart/releases"
 
 type updateStage int
 
@@ -227,7 +227,7 @@ func (a *application) aboutPage(t *ui.Theme, k palette) {
 	u := &a.upd
 	section(t, "LVQ Std Chart")
 	infoRow(t, lang.F("版本 %s", appVersion()), lang.T("照着 TradingView 做的 K 线图。和 TradingView、各交易所、各数据源都没有关系，也不构成任何投资建议"), func() {
-		ui.Link("GitHub", "https://github.com/kingescaped/LVQ-Std-Chart")
+		ui.Link("GitHub", "https://github.com/kingescaped/LVQ-Studio-Chart")
 	})
 	section(t, "更新")
 	type updateInfo struct {

@@ -128,7 +128,7 @@ func TestStrategyReportSheets(t *testing.T) {
 		EquityCurve: []float64{1000, 1010, 1020},
 	}
 	e := strategyEntry{kind: &indKind{name: "MA"}}
-	sheets := strategyReportSheets(e, res, 3, time.UTC)
+	sheets := strategyReportSheets(e, res, "BTCUSDT", 3, time.UTC)
 	if len(sheets) != 4 {
 		t.Fatalf("sheets = %d, want 4", len(sheets))
 	}

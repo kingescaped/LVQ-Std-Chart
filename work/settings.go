@@ -144,6 +144,9 @@ type settings struct {
 	CustomIntervals []string `json:",omitempty"`
 	// Alerts are the price alerts, of every market: see alerts.go.
 	Alerts []priceAlert `json:",omitempty"`
+	// CloseQuits has closing the main window quit, instead of leaving the
+	// program in the notification area: see tray.go.
+	CloseQuits bool `json:",omitempty"`
 	// Oanda is the user's OANDA account: its token and account, and whether
 	// it is the live one. Its markets' bars and prices come with them.
 	Oanda oandaSettings `json:",omitempty"`
@@ -193,6 +196,9 @@ type settings struct {
 	// every live order's result. See strategy_live.go.
 	TradeNotify notifySettings `json:",omitempty"`
 
+	// Phone is what is sent to the user's phone. See phone.go.
+	Phone phoneSettings `json:",omitzero"`
+
 	// OrderConfirm holds the per-action switches for live trade review
 	// dialogs. They are stored as "skip" flags so a settings file written by
 	// an older build keeps the old behaviour: every order asks first.
@@ -231,7 +237,7 @@ type notifySettings struct {
 type autoTradeSettings struct {
 	IndID      int64   `json:",omitempty"` // the strategy's chart indicator id
 	AccountID  string  `json:",omitempty"` // saved API profile used by auto runs; blank follows the toolbar only at arm time
-	SizeMode   string  `json:",omitempty"` // "percent" or "fixed"
+	SizeMode   string  `json:",omitempty"` // "percent" or "fixed"; "strategy" on Exness for its own quantity
 	SizePct    float64 `json:",omitempty"` // fraction of equity, 0..1
 	Amount     string  `json:",omitempty"` // fixed base quantity
 	SL, TP     string  `json:",omitempty"` // absolute overrides, blank to use the strategy's
@@ -248,6 +254,12 @@ type autoTradeSettings struct {
 	// account credentials, per-run parameters and poll cursors are not stored:
 	// a restored run is always stopped until the user arms it again.
 	Runs []autoRunState `json:",omitempty"`
+	// Follow is what runs opened on each Exness account and market, so one
+	// armed again after a restart goes on managing it.
+	Follow map[string]*followState `json:",omitempty"`
+	// Books are what strategies did for real, one for each account, market,
+	// interval and strategy.
+	Books []*liveBook `json:",omitempty"`
 }
 
 // autoRunState is the durable binding of an autoTradeRuntime. The armed flag,
@@ -369,6 +381,11 @@ func loadSettings(file string) settings {
 	if vault != nil && s.Proxy.PassIn != "" {
 		if pass, err := vault.Get(proxyPassKey); err == nil {
 			s.Proxy.Pass, s.Proxy.PassIn = pass, ""
+		}
+	}
+	if vault != nil && s.Phone.TokenIn != "" {
+		if token, err := vault.Get(phoneTokenKey); err == nil {
+			s.Phone.Token, s.Phone.TokenIn = token, ""
 		}
 	}
 	return s
@@ -515,6 +532,15 @@ func saveSettings(file string, s settings) error {
 		}
 	case s.Proxy.PassIn == "":
 		vault.Delete(proxyPassKey)
+	}
+	switch {
+	case vault == nil:
+	case s.Phone.Token != "":
+		if vault.Set(phoneTokenKey, s.Phone.Token) == nil {
+			saved.Phone.Token, saved.Phone.TokenIn = "", vault.BackendName()
+		}
+	case s.Phone.TokenIn == "":
+		vault.Delete(phoneTokenKey)
 	}
 	if len(s.Charts) > 0 {
 		cs := s.Charts[min(max(s.Active, 0), len(s.Charts)-1)]

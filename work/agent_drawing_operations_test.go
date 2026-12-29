@@ -306,6 +306,8 @@ func (w *drawingSettingsWindow) Focus() {
 	w.focuses++
 	w.focused()
 }
+func (w *drawingSettingsWindow) Show()           {}
+func (w *drawingSettingsWindow) Hide()           {}
 func (w *drawingSettingsWindow) Destroy()        {}
 func (w *drawingSettingsWindow) SetTitle(string) {}
 

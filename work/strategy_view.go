@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
 	"math"
 	"slices"
@@ -96,6 +97,9 @@ func dayIn(ms int64, loc *time.Location) time.Time {
 // strategyReportResult is the backtest the report shows for state: over
 // the range chosen, or the whole chart's; and whether the range is valid.
 func (a *application) strategyReportResult(e strategyEntry, state strategyReportRange) (*pine.StrategyResult, bool) {
+	if state.side == sideLive {
+		return state.result, true
+	}
 	bars, _ := a.displayBars()
 	from, to, ok := a.strategyRangeBounds(bars)
 	res := state.result
@@ -105,17 +109,26 @@ func (a *application) strategyReportResult(e strategyEntry, state strategyReport
 		}
 	}
 	if res == nil {
-		capital := e.kind.script.Strategy.InitialCapital
-		res = &pine.StrategyResult{InitialCapital: capital, Equity: capital, Cash: capital}
+		cfg := e.kind.script.StrategyWith(e.ind.Params)
+		res = &pine.StrategyResult{InitialCapital: cfg.InitialCapital, Equity: cfg.InitialCapital, Cash: cfg.InitialCapital}
 	}
 	return res, ok
 }
 
-// strategyShown is the backtest ind's chart shows, run being the chart's own:
-// that over the report's range once one is chosen, so the markers are the
-// trades the report lists. The chart's own run stays as it is: auto trading
-// follows its signals.
+// strategyShown is what ind's chart shows: its live side's trades, or its
+// backtest's.
 func (a *application) strategyShown(ind *indicator, run *pine.StrategyResult) *pine.StrategyResult {
+	if a.liveShown(ind) {
+		return a.liveResult(ind)
+	}
+	return a.strategyBacktest(ind, run)
+}
+
+// strategyBacktest is the backtest ind shows, run being the chart's own: that
+// over the report's range once one is chosen, so the markers are the trades
+// the report lists. The chart's own run stays as it is: auto trading follows
+// its signals.
+func (a *application) strategyBacktest(ind *indicator, run *pine.StrategyResult) *pine.StrategyResult {
 	if !a.stratRange.chosen || ind.ID != a.stratID {
 		return run
 	}
@@ -364,24 +377,6 @@ func (a *application) addBuiltinStrategy(key string) {
 	}
 }
 
-func (a *application) strategyLegendPill(t *ui.Theme, k palette, id int64, kind *indKind, res *pine.StrategyResult) {
-	tint, ink := k.up, k.up
-	if res.NetProfit < 0 {
-		tint, ink = k.down, k.down
-	} else if res.TotalTrades == 0 && res.PosSide == 0 {
-		tint, ink = k.muted, t.TextMuted
-	}
-	pillText := lang.F("回测 %s (%d笔)", pctText(res.NetProfitPct, 1), res.TotalTrades)
-	b := ui.ButtonBase().Key(fmt.Sprintf("strat-pill-%d", id)).Style(mygostyle.Height(19), mygostyle.Padding(0, 6, 0, 6), mygostyle.Margin(0, 4, 0, 0), mygostyle.NoShrink(true), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center), mygostyle.Radius(4), mygostyle.Cursor(mygostyle.CursorPointer), mygostyle.BorderWidth(1), mygostyle.BorderColor(tint.Alpha(0.45))).Label(lang.F("%s 策略回测", kind.short)).Tooltip(a.tip(lang.T("打开策略回测报告"), cmdStrategy))
-
-	b.Style(mygostyle.Background(tint.Alpha(0.14)), mygostyle.Hover(mygostyle.Background(tint.Alpha(0.24))))
-	b.Children(func() {
-		fixedText(ui.Span{Text: pillText, Style: mygostyle.Of(mygostyle.FontSize(11), mygostyle.FontWeight(600), mygostyle.TextColor(ink), mygostyle.FontFeatures("tnum"))})
-	}).OnClick(func() {
-		a.openStrategyTester(id)
-	})
-}
-
 func strategyCommissionText(cfg pine.StrategyConfig) string {
 	if cfg.CommissionValue <= 0 {
 		return "0%"
@@ -397,7 +392,7 @@ func strategyCommissionText(cfg pine.StrategyConfig) string {
 }
 
 func strategySignalText(tr pine.StrategyTrade) string {
-	en := lang.T(tr.EntryID)
+	en := lang.T(cmp.Or(tr.EntryNote, tr.EntryID))
 	ex := lang.T(tr.ExitID)
 	switch {
 	case en != "" && ex != "" && ex != en:
@@ -443,10 +438,21 @@ func (a *application) strategyDialog(t *ui.Theme, k palette) {
 		panel.Style(mygostyle.Width(func() float32 { return min(900, size.Get().Width-32) })).Style(mygostyle.Height(func() float32 { return min(680, size.Get().Height-48) })).Style(mygostyle.Radius(10), mygostyle.Background(k.bg), mygostyle.BorderWidth(1), mygostyle.BorderColor(k.line), mygostyle.Shadow(mygostyle.BoxShadow{Y: 12, Blur: 40, Color: mygostyle.RGBA(0, 0, 0, 0.35)})).Label(lang.T("策略回测"))
 		ui.Column().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill)).Children(func() {
 			dialogHeader(t, k, "策略回测", "关闭策略回测", func() { a.stratOpen, a.stratMenu = false, false; a.pickStrategyTrade(nil) })
-			tradeRegion(a, func() strategySelection { return strategySelection{a.stratID, len(a.indicators)} }, func() {
+			tradeRegion(a, func() strategySelection {
+				sel := strategySelection{id: a.stratID, indicators: len(a.indicators)}
+				if e, ok := a.strategyEntryByID(a.stratID); ok {
+					run := a.liveRunOf(e.ind)
+					sel.live, sel.on = a.liveShown(e.ind), run != nil && run.On
+				}
+				return sel
+			}, func() {
 				entries := a.strategyEntries()
-				ui.Row().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(42), mygostyle.NoShrink(true), mygostyle.Padding(0, 18), mygostyle.Align(mygostyle.Center)).Children(func() {
+				ui.Row().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(42), mygostyle.NoShrink(true), mygostyle.Padding(0, 24, 0, 18), mygostyle.Align(mygostyle.Center)).Children(func() {
 					a.strategyPicker(t, k, "strat-picker", lang.T("选择策略回测"), &a.stratMenu, a.stratID, false)
+					ui.Box().Style(mygostyle.Grow(1))
+					if e, ok := a.strategyEntryByID(a.stratID); ok && a.hasLiveSide(e.ind) {
+						a.strategySideSwitch(t, k, "strat-side", e.ind.ID, a.liveShown(e.ind))
+					}
 				})
 				if len(entries) == 0 {
 					a.strategyEmptyState(t, k)
@@ -461,20 +467,15 @@ func (a *application) strategyDialog(t *ui.Theme, k palette) {
 				}
 				a.stratID = active.ind.ID
 
-				state := modelValue(a, func() strategyReportRange {
-					bars, _ := a.displayBars()
-					var first, last int64
-					if len(bars) > 0 {
-						first, last = bars[0].T, bars[len(bars)-1].T
-					}
-					current := a.series[active.ind.ID]
-					var result *pine.StrategyResult
-					if current != nil && current.vm != nil {
-						result = current.vm.Strategy
-					}
-					return strategyReportRange{a.stratRange.Preset, a.stratRange.From, a.stratRange.To, len(bars), first, last, a.strategyFill(), result}
-				})
-				tradeReport(func() []pine.StrategyTrade { res, _ := a.strategyReportResult(active, state.Get()); return res.Trades }, func(tr pine.StrategyTrade) int { return tr.ID }, func() {
+				live := a.liveShown(active.ind)
+				state := modelValue(a, func() strategyReportRange { return a.strategyReportState(active, live) })
+				sort := modelValue(a, a.strategyTradeSort)
+				open := a.openGroups()
+				ui.OnCleanup(func() { delete(a.uiReaders, open) })
+				tradeReport(func() []strategyTradeRow {
+					res, _ := a.strategyReportResult(active, state.Get())
+					return strategyTradeRows(res.Trades, sort.Get(), open.Get(), live)
+				}, strategyTradeRow.listID, func() {
 					ui.Column().Style(mygostyle.Width(mygostyle.Fill)).Children(func() {
 						if len(entries) > 1 {
 							ui.Row().Key("strat-tabs").Style(mygostyle.Width(mygostyle.Fill), mygostyle.NoShrink(true), mygostyle.Padding(0, 24, 8, 24), mygostyle.Gap(6), mygostyle.Align(mygostyle.Center)).Children(func() {
@@ -507,95 +508,94 @@ func (a *application) strategyDialog(t *ui.Theme, k palette) {
 							})
 						}
 
-						bars, _ := a.displayBars()
-						a.strategyRangeBounds(bars)
-						cfg := active.kind.script.Strategy
-						base, _ := a.names(a.symbol)
-						iv, _ := intervalOf(a.interval)
-						sub := fmt.Sprintf("%s · %s · %s · %s",
-							lang.T(active.kind.name),
-							base+a.after(a.symbol),
-							iv.name(),
-							lang.F("初始资金 %s · 手续费 %s", formatWholeUSD(cfg.InitialCapital), strategyCommissionText(cfg)),
-						)
-						ui.Text(sub).Style(mygostyle.FontSize(12), mygostyle.TextColor(t.TextMuted), mygostyle.Padding(0, 18, 8, 24), mygostyle.SingleLine(true))
-						ui.Column().Style(mygostyle.Width(mygostyle.Fill), mygostyle.NoShrink(true), mygostyle.Padding(0, 24, 9, 24), mygostyle.Gap(6)).Children(func() {
-							ui.Row().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Gap(6), mygostyle.Align(mygostyle.Center)).Children(func() {
-								ui.Text(lang.T("回测区间")).Style(mygostyle.FontSize(12), mygostyle.FontWeight(600), mygostyle.Width(60), mygostyle.NoShrink(true), mygostyle.SingleLine(true))
-								tradeRegion(a, a.strategyPreset, func() {
-									presets := []tradeOption{
-										{"30d", lang.T("最近30天")}, {"60d", lang.T("最近60天")},
-										{"180d", lang.T("最近180天")}, {"1y", lang.T("最近1年")}, {strategyRangeAll, lang.T("全部")},
-									}
-									tradeSegments(t, k, "strat-range", presets, a.strategyPreset(), false, func(p string) {
-										a.chooseStrategyRange(p, "", "")
+						if !live {
+							bars, _ := a.displayBars()
+							a.strategyRangeBounds(bars)
+							cfg := active.kind.script.StrategyWith(active.ind.Params)
+							base, _ := a.names(a.symbol)
+							iv, _ := intervalOf(a.interval)
+							sub := fmt.Sprintf("%s · %s · %s · %s",
+								lang.T(active.kind.name),
+								base+a.after(a.symbol),
+								iv.name(),
+								lang.F("初始资金 %s · 手续费 %s", formatWholeUSD(cfg.InitialCapital), strategyCommissionText(cfg)),
+							)
+							ui.Text(sub).Style(mygostyle.FontSize(12), mygostyle.TextColor(t.TextMuted), mygostyle.Padding(0, 18, 8, 24), mygostyle.SingleLine(true))
+							ui.Column().Style(mygostyle.Width(mygostyle.Fill), mygostyle.NoShrink(true), mygostyle.Padding(0, 24, 9, 24), mygostyle.Gap(6)).Children(func() {
+								ui.Row().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Gap(6), mygostyle.Align(mygostyle.Center)).Children(func() {
+									ui.Text(lang.T("回测区间")).Style(mygostyle.FontSize(12), mygostyle.FontWeight(600), mygostyle.Width(60), mygostyle.NoShrink(true), mygostyle.SingleLine(true))
+									tradeRegion(a, a.strategyPreset, func() {
+										presets := []tradeOption{
+											{"30d", lang.T("最近30天")}, {"60d", lang.T("最近60天")},
+											{"180d", lang.T("最近180天")}, {"1y", lang.T("最近1年")}, {strategyRangeAll, lang.T("全部")},
+										}
+										tradeSegments(t, k, "strat-range", presets, a.strategyPreset(), false, func(p string) {
+											a.chooseStrategyRange(p, "", "")
+										})
 									})
+									ui.Text(lang.T("开始日期")).Style(mygostyle.FontSize(11.5), mygostyle.TextColor(t.TextMuted), mygostyle.NoShrink(true), mygostyle.SingleLine(true))
+
+									fromValue := modelValue(a, func() string { return a.stratRange.From })
+									ui.TextInput(fromValue).OnChange(func() { a.chooseStrategyRange("custom", fromValue.Peek(), a.stratRange.To) }).
+										Placeholder(strategyDateLayout).Key("strat-range-from").Style(mygostyle.Width(106), mygostyle.Height(30), mygostyle.FontSize(12), mygostyle.FontFeatures("tnum"), mygostyle.Background(k.field)).Label(lang.T("开始日期"))
+									ui.Text(lang.T("结束日期")).Style(mygostyle.FontSize(11.5), mygostyle.TextColor(t.TextMuted), mygostyle.NoShrink(true), mygostyle.SingleLine(true))
+
+									toValue := modelValue(a, func() string { return a.stratRange.To })
+									ui.TextInput(toValue).OnChange(func() { a.chooseStrategyRange("custom", a.stratRange.From, toValue.Peek()) }).
+										Placeholder(strategyDateLayout).Key("strat-range-to").Style(mygostyle.Width(106), mygostyle.Height(30), mygostyle.FontSize(12), mygostyle.FontFeatures("tnum"), mygostyle.Background(k.field)).Label(lang.T("结束日期"))
 								})
-								ui.Text(lang.T("开始日期")).Style(mygostyle.FontSize(11.5), mygostyle.TextColor(t.TextMuted), mygostyle.NoShrink(true), mygostyle.SingleLine(true))
-
-								fromValue := modelValue(a, func() string { return a.stratRange.From })
-								ui.TextInput(fromValue).OnChange(func() { a.chooseStrategyRange("custom", fromValue.Peek(), a.stratRange.To) }).
-									Placeholder(strategyDateLayout).Key("strat-range-from").Style(mygostyle.Width(106), mygostyle.Height(30), mygostyle.FontSize(12), mygostyle.FontFeatures("tnum"), mygostyle.Background(k.field)).Label(lang.T("开始日期"))
-								ui.Text(lang.T("结束日期")).Style(mygostyle.FontSize(11.5), mygostyle.TextColor(t.TextMuted), mygostyle.NoShrink(true), mygostyle.SingleLine(true))
-
-								toValue := modelValue(a, func() string { return a.stratRange.To })
-								ui.TextInput(toValue).OnChange(func() { a.chooseStrategyRange("custom", a.stratRange.From, toValue.Peek()) }).
-									Placeholder(strategyDateLayout).Key("strat-range-to").Style(mygostyle.Width(106), mygostyle.Height(30), mygostyle.FontSize(12), mygostyle.FontFeatures("tnum"), mygostyle.Background(k.field)).Label(lang.T("结束日期"))
 							})
-						})
+						}
 						ui.DynamicOn(state.Get, func(state strategyReportRange) {
 							res, ok := a.strategyReportResult(active, state)
 							if !ok && a.stratRange.invalid != "" {
 								ui.Text(a.stratRange.invalid).Style(mygostyle.FontSize(11.5), mygostyle.TextColor(k.accent), mygostyle.Padding(0, 24), mygostyle.SingleLine(true))
 							}
-							a.strategyFillNote(t, k, state)
+							if live {
+								a.liveHead(t, k, state.live, 24)
+							} else {
+								a.strategyFillNote(t, k, state)
+							}
 							ui.Box().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(1), mygostyle.NoShrink(true), mygostyle.Background(k.line))
 
-							a.strategyKPIs(t, k, res)
-
-							ui.Column().Style(mygostyle.Width(mygostyle.Fill), mygostyle.NoShrink(true), mygostyle.Padding(2, 24, 10, 24), mygostyle.Gap(6)).Children(func() {
-								ui.Row().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Align(mygostyle.Center)).Children(func() {
-									ui.Text(lang.T("资金曲线与回撤")).Style(mygostyle.FontSize(12.5), mygostyle.FontWeight(600), mygostyle.Grow(1), mygostyle.SingleLine(true))
-									ui.Text(lang.F("当前权益 %s · 基准 %s", formatUSD(res.Equity), formatWholeUSD(res.InitialCapital))).
-										Style(mygostyle.FontSize(11.5), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(t.TextMuted), mygostyle.SingleLine(true))
-								})
-								ui.Box().Key("strat-equity-curve").Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(148), mygostyle.Radius(8), mygostyle.Background(k.field), mygostyle.BorderWidth(1), mygostyle.BorderColor(k.line)).
-									Draw(func(p *ui.Painter, r ui.Rect) {
-										drawStrategyEquityCurve(p, r, res, k)
-									})
-							})
-
+							a.strategyKPIs(t, k, res, live)
+							if live {
+								a.strategyOpenLots(t, k, res, state.price, live, 24)
+							}
+							a.strategyCurve(t, k, res, live, 148, 24)
 							ui.Row().Style(mygostyle.Width(mygostyle.Fill), mygostyle.NoShrink(true), mygostyle.Padding(0, 24, 6, 24), mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
 								ui.Text(lang.T("成交明细")).Style(mygostyle.FontSize(12.5), mygostyle.FontWeight(600), mygostyle.SingleLine(true))
-								ui.Text(strconv.Itoa(len(res.Trades))).Style(mygostyle.FontSize(12), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(t.TextMuted), mygostyle.SingleLine(true))
+								ui.Text(strategyTradeCount(res.Trades, live)).Style(mygostyle.FontSize(12), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(t.TextMuted), mygostyle.SingleLine(true))
 								ui.Box().Style(mygostyle.Grow(1))
 								ui.Text(lang.T("点击任意一笔跳转到图表并高亮，再点一次取消")).Style(mygostyle.FontSize(11.5), mygostyle.TextColor(t.TextMuted), mygostyle.SingleLine(true))
 							})
 							ui.Row().Style(mygostyle.Width(mygostyle.Fill), mygostyle.NoShrink(true), mygostyle.Height(28), mygostyle.Padding(0, 24), mygostyle.Gap(8), mygostyle.Align(mygostyle.Center), mygostyle.BorderColor(k.line), mygostyle.BorderWidth(0, 0, 1, 0)).Children(func() {
-								ui.Text(lang.T("时间")).Style(mygostyle.FontSize(11.5), mygostyle.TextColor(t.TextMuted), mygostyle.Width(116), mygostyle.NoShrink(true), mygostyle.SingleLine(true))
-								ui.Text("#").Style(mygostyle.FontSize(11.5), mygostyle.TextColor(t.TextMuted), mygostyle.Width(32), mygostyle.NoShrink(true), mygostyle.SingleLine(true))
-								ui.Text(lang.T("方向")).Style(mygostyle.FontSize(11.5), mygostyle.TextColor(t.TextMuted), mygostyle.Width(48), mygostyle.NoShrink(true), mygostyle.SingleLine(true))
-								ui.Text(lang.T("信号")).Style(mygostyle.FontSize(11.5), mygostyle.TextColor(t.TextMuted), mygostyle.Width(164), mygostyle.NoShrink(true), mygostyle.SingleLine(true))
-								ui.Text(lang.T("开仓价")).Style(mygostyle.FontSize(11.5), mygostyle.TextColor(t.TextMuted), mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.SingleLine(true))
-								ui.Text(lang.T("平仓价")).Style(mygostyle.FontSize(11.5), mygostyle.TextColor(t.TextMuted), mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.SingleLine(true))
-								ui.Text(lang.T("收益率")).Style(mygostyle.FontSize(11.5), mygostyle.TextColor(t.TextMuted), mygostyle.Width(78), mygostyle.NoShrink(true), mygostyle.TextAlign(mygostyle.End), mygostyle.SingleLine(true))
-								ui.Text(lang.T("净盈亏")).Style(mygostyle.FontSize(11.5), mygostyle.TextColor(t.TextMuted), mygostyle.Width(98), mygostyle.NoShrink(true), mygostyle.TextAlign(mygostyle.End), mygostyle.SingleLine(true))
+								for _, col := range strategyTradeCols {
+									a.strategySortButton(t, col, sort)
+								}
 							})
 							if len(res.Trades) == 0 {
 								ui.Column().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Padding(26, 24), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center)).Children(func() {
-									ui.Text(lang.T("当前 K 线范围内还没有产生完整平仓交易")).Style(mygostyle.FontSize(12.5), mygostyle.TextColor(t.TextMuted), mygostyle.TextAlign(mygostyle.Center))
+									ui.Text(strategyNoTrades(live)).Style(mygostyle.FontSize(12.5), mygostyle.TextColor(t.TextMuted), mygostyle.TextAlign(mygostyle.Center))
 								})
 							}
 						})
 					})
-				}, func(trade pine.StrategyTrade) {
+				}, func(item strategyTradeRow) {
+					trade, leg := item.tr, item.n == 0
 					sideText, sideCol := lang.T("多"), k.up
 					if trade.Side < 0 {
 						sideText, sideCol = lang.T("空"), k.down
 					}
 					pnlCol := k.move(trade.PnL)
-					row := ui.Row().Key(fmt.Sprintf("strat-trade-%d", trade.ID)).Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(32), mygostyle.NoShrink(true), mygostyle.Padding(0, 24), mygostyle.Gap(8), mygostyle.Align(mygostyle.Center), mygostyle.BorderColor(k.line.Alpha(0.5)), mygostyle.Cursor(mygostyle.CursorPointer), mygostyle.BorderWidth(0, 0, 1, 0)).Label(lang.F("跳转到第 %d 笔交易", trade.ID))
+					row := ui.Row().Key(fmt.Sprintf("strat-trade-%d", item.listID())).Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(strategyRowH), mygostyle.NoShrink(true), mygostyle.Padding(0, 24), mygostyle.Gap(8), mygostyle.Align(mygostyle.Center), mygostyle.Cursor(mygostyle.CursorPointer)).Label(lang.F("跳转到第 %d 笔交易", trade.ID))
 					picked := modelValue(a, func() bool { return a.strategyTradePicked(active.ind, trade) })
+					if leg {
+						row.Style(mygostyle.Background(k.field.Alpha(0.6))).Label(lang.F("明细：第 %d 笔交易", trade.ID))
+					}
+					if !item.open && (!leg || item.last) { // an open group is one block
+						row.Style(mygostyle.BorderColor(k.line.Alpha(0.5)), mygostyle.BorderWidth(0, 0, 1, 0))
+					}
 					row.Style(mygostyle.Dynamic(func() mygostyle.Attr {
 						if picked.Get() {
 							return mygostyle.Background(k.chosen)
@@ -603,48 +603,63 @@ func (a *application) strategyDialog(t *ui.Theme, k palette) {
 						return mygostyle.Hover(mygostyle.Background(k.hover))
 					}))
 					row.Children(func() {
-						ui.Text(modelValue(a, func() string { return strategyTradeTime(trade, a.set.Chart.loc()) })).Style(mygostyle.FontSize(12), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(t.TextMuted), mygostyle.Width(116), mygostyle.NoShrink(true), mygostyle.SingleLine(true))
+						strategyBranch(k, item, 24)
+						indent := float32(0)
+						if leg {
+							indent = strategyLegIndent
+						}
+						ui.Text(modelValue(a, func() string { return strategyTradeTime(trade, a.set.Chart.loc()) })).Style(mygostyle.FontSize(12), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(t.TextMuted), mygostyle.Margin(0, 0, 0, indent), mygostyle.Width(116-indent), mygostyle.NoShrink(true), mygostyle.SingleLine(true))
 						ui.Text(strconv.Itoa(trade.ID)).Style(mygostyle.FontSize(12), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(t.TextMuted), mygostyle.Width(32), mygostyle.NoShrink(true), mygostyle.SingleLine(true))
 						ui.Row().Style(mygostyle.Width(48), mygostyle.NoShrink(true), mygostyle.Align(mygostyle.Center)).Children(func() {
 							ui.Box().Style(mygostyle.Padding(2, 7), mygostyle.Radius(4), mygostyle.Background(sideCol.Alpha(0.16))).Children(func() {
 								ui.Text(sideText).Style(mygostyle.FontSize(11.5), mygostyle.FontWeight(600), mygostyle.TextColor(sideCol), mygostyle.SingleLine(true))
 							})
 						})
-						ui.Text(strategySignalText(trade)).Style(mygostyle.FontSize(12), mygostyle.TextColor(t.TextMuted), mygostyle.Width(164), mygostyle.NoShrink(true), mygostyle.SingleLine(true))
-						ui.Text(a.commaPrice(a.symbol, trade.Entry)).Style(mygostyle.FontSize(12), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(t.Text), mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.SingleLine(true))
-						ui.Text(a.commaPrice(a.symbol, trade.Exit)).Style(mygostyle.FontSize(12), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(t.Text), mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.SingleLine(true))
+						ui.Row().Style(mygostyle.Width(232), mygostyle.NoShrink(true), mygostyle.Gap(6), mygostyle.Align(mygostyle.Center)).Children(func() {
+							ui.Text(strategySignalText(trade)).Style(mygostyle.FontSize(12), mygostyle.TextColor(t.TextMuted), mygostyle.MinWidth(0), mygostyle.SingleLine(true))
+							if item.n > 1 {
+								a.strategyGroupButton(t, k, item, lang.F("%d 笔", item.n))
+							}
+						})
+						ui.Text(strategyQtyText(a.symbol, trade.Qty)).Style(mygostyle.FontSize(12), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(t.Text), mygostyle.Width(52), mygostyle.NoShrink(true), mygostyle.TextAlign(mygostyle.End), mygostyle.SingleLine(true))
+						ui.Text(a.commaPrice(a.symbol, trade.Entry)).Style(mygostyle.FontSize(12), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(t.Text), mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.TextAlign(mygostyle.End), mygostyle.SingleLine(true))
+						ui.Text(a.commaPrice(a.symbol, trade.Exit)).Style(mygostyle.FontSize(12), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(t.Text), mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.TextAlign(mygostyle.End), mygostyle.SingleLine(true))
 						ui.Text(pctText(trade.ReturnPct, 2)).Style(mygostyle.FontSize(12), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(pnlCol), mygostyle.Width(78), mygostyle.NoShrink(true), mygostyle.TextAlign(mygostyle.End), mygostyle.SingleLine(true))
-						ui.Text(formatSignedUSD(trade.PnL)).Style(mygostyle.FontSize(12), mygostyle.FontWeight(600), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(pnlCol), mygostyle.Width(98), mygostyle.NoShrink(true), mygostyle.TextAlign(mygostyle.End), mygostyle.SingleLine(true))
+						ui.Text(sideMoney(live, formatSignedUSD(trade.PnL))).Style(mygostyle.FontSize(12), mygostyle.FontWeight(600), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(pnlCol), mygostyle.Width(98), mygostyle.NoShrink(true), mygostyle.TextAlign(mygostyle.End), mygostyle.SingleLine(true))
 					})
 					row.OnClick(func() {
-						if a.strategyTradePicked(active.ind, trade) {
-							a.pickStrategyTrade(nil)
-							return
+						if a.pickReportTrade(active.ind, trade) {
+							a.stratOpen = false
+							a.publishUI()
 						}
-						a.jumpToStrategyBar(trade.EntryBar)
-						a.stratOpen = false
-						a.pickStrategyTrade(a.strategyPickOf(active.ind, trade))
 					})
 				})
 
 				ui.Row().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(54), mygostyle.NoShrink(true), mygostyle.Padding(0, 24), mygostyle.Gap(10), mygostyle.Align(mygostyle.Center), mygostyle.BorderColor(k.line), mygostyle.BorderWidth(1, 0, 0, 0)).Children(func() {
 					indID := active.ind.ID
-					ui.PrimaryButton(lang.T("应用到实盘")).Key("strat-auto").OnClick(func() {
-						// Go through the same binding path as the dialog's picker:
-						// changing a live strategy must stop an armed run instead
-						// of swapping signals under a still-running instance.
-						a.chooseStrategy(strategyChoice{indID: indID}, true)
-						a.autoState().Dialog = true
-						a.stratOpen = false
-						a.publishUI()
-					})
+					if run := a.liveRunOf(active.ind); run == nil || !run.On {
+						ui.PrimaryButton(lang.T("应用到实盘")).Key("strat-auto").OnClick(func() { a.askLive(indID) })
+					} else {
+						ui.Button(lang.T("停止实盘")).Key("strat-live-stop").Style(mygostyle.TextColor(k.down)).OnClick(func() { a.stopLive(indID) })
+						ui.Button(lang.T("运行管理")).Key("strat-live-manage").OnClick(func() {
+							a.autoState().Dialog = true
+							a.stratOpen = false
+							a.publishUI()
+						})
+					}
 					ui.Button(lang.T("参数设置")).Key("strat-settings").OnClick(func() {
 						a.stratOpen = false
 						a.publishUI()
 						a.openIndicator(indID)
 					})
-					ui.Button(lang.T("导出 Excel")).Key("strat-export-excel").Label(lang.T("把当前回测报告导出为 Excel 文件")).OnClick(func() {
-						a.exportStrategyExcel()
+					if !live {
+						ui.Button(lang.T("导出 Excel")).Key("strat-export-excel").Label(lang.T("把当前回测报告导出为 Excel 文件")).OnClick(func() {
+							a.exportStrategyExcel()
+						})
+					}
+					ui.Button(lang.T("放到右侧栏")).Key("strat-pin").OnClick(func() {
+						a.stratOpen = false
+						a.openBotPanel()
 					})
 					ui.Box().Style(mygostyle.Grow(1))
 					ui.PrimaryButton(lang.T("关闭")).Key("strat-close").OnClick(func() {
@@ -663,11 +678,55 @@ type strategyReportRange struct {
 	first, last      int64
 	fill             strategyFill
 	result           *pine.StrategyResult
+	side             string
+	live             liveState
+	price            float64 // the newest, which open positions are worked out at
+}
+
+// strategyReportState is what the report of e's one side is worked out from.
+func (a *application) strategyReportState(e strategyEntry, live bool) strategyReportRange {
+	bars, _ := a.displayBars()
+	out := strategyReportRange{bars: len(bars)}
+	if len(bars) > 0 {
+		out.first, out.last, out.price = bars[0].T, bars[len(bars)-1].T, bars[len(bars)-1].C
+	}
+	if live {
+		out.side, out.result, out.live = sideLive, a.liveResult(e.ind), a.liveStateOf(e.ind)
+		return out
+	}
+	out.preset, out.from, out.to, out.fill = a.stratRange.Preset, a.stratRange.From, a.stratRange.To, a.strategyFill()
+	if s := a.series[e.ind.ID]; s != nil && s.vm != nil {
+		out.result = s.vm.Strategy
+	}
+	return out
+}
+
+// strategyCurve is the account's worth and how far it fell, drawn.
+func (a *application) strategyCurve(t *ui.Theme, k palette, res *pine.StrategyResult, live bool, height, pad float32) {
+	ui.Column().Style(mygostyle.Width(mygostyle.Fill), mygostyle.NoShrink(true), mygostyle.Padding(2, pad, 10, pad), mygostyle.Gap(6)).Children(func() {
+		ui.Row().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Align(mygostyle.Center)).Children(func() {
+			ui.Text(lang.T("资金曲线与回撤")).Style(mygostyle.FontSize(12.5), mygostyle.FontWeight(600), mygostyle.Grow(1), mygostyle.SingleLine(true))
+			if height > 100 {
+				ui.Text(lang.F("当前权益 %s · 基准 %s", sideMoney(live, formatUSD(res.Equity)), sideMoney(live, formatWholeUSD(res.InitialCapital)))).
+					Style(mygostyle.FontSize(11.5), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(t.TextMuted), mygostyle.SingleLine(true))
+			}
+		})
+		bars, _ := a.displayBars()
+		at := strategyCurveHover{live: live}
+		box := ui.Box().Key("strat-equity-curve").Label(lang.T("资金曲线与回撤"))
+		box.Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(height), mygostyle.Radius(8), mygostyle.Background(k.field), mygostyle.BorderWidth(1), mygostyle.BorderColor(k.line)).
+			OnPointerMove(func(x, y float32) { at.x = x; box.Repaint() }).
+			Draw(func(p *ui.Painter, r ui.Rect) {
+				at.over, at.loc = p.Hovered(), a.set.Chart.loc()
+				drawStrategyEquityCurve(p, r, res, k, bars, at)
+			})
+	})
 }
 
 type strategySelection struct {
 	id         int64
 	indicators int
+	live, on   bool
 }
 
 func (a *application) strategyEmptyState(t *ui.Theme, k palette) {
@@ -737,7 +796,7 @@ func strategyFigures(t *ui.Theme, k palette, res *pine.StrategyResult) []strateg
 	}
 }
 
-func (a *application) strategyKPIs(t *ui.Theme, k palette, res *pine.StrategyResult) {
+func (a *application) strategyKPIs(t *ui.Theme, k palette, res *pine.StrategyResult, live bool) {
 	sharpeText := "—"
 	sharpeCol := t.Text
 	if res.TotalTrades > 0 || res.PosSide != 0 {
@@ -768,9 +827,9 @@ func (a *application) strategyKPIs(t *ui.Theme, k palette, res *pine.StrategyRes
 	kpiCard := func(title, value, note string, valCol, noteCol mygostyle.Color) {
 		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Height(68), mygostyle.Padding(8, 12), mygostyle.Gap(2), mygostyle.Radius(8), mygostyle.Background(k.field), mygostyle.BorderWidth(1), mygostyle.BorderColor(k.line)).Children(func() {
 			ui.Text(title).Style(mygostyle.FontSize(11), mygostyle.TextColor(t.TextMuted), mygostyle.SingleLine(true))
-			ui.Text(value).Style(mygostyle.FontSize(15), mygostyle.FontWeight(700), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(valCol), mygostyle.SingleLine(true))
+			ui.Text(sideMoney(live, value)).Style(mygostyle.FontSize(15), mygostyle.FontWeight(700), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(valCol), mygostyle.SingleLine(true))
 			if note != "" {
-				ui.Text(note).Style(mygostyle.FontSize(11), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(noteCol), mygostyle.SingleLine(true))
+				ui.Text(sideMoney(live, note)).Style(mygostyle.FontSize(11), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(noteCol), mygostyle.SingleLine(true))
 			}
 		})
 	}
@@ -789,9 +848,44 @@ func (a *application) strategyKPIs(t *ui.Theme, k palette, res *pine.StrategyRes
 	})
 }
 
+// strategyCurveHover is the pointer over the equity curve: x from its left.
+type strategyCurveHover struct {
+	x    float32
+	over bool
+	loc  *time.Location
+	live bool // the amounts are an account's own
+}
+
+// strategyCurveBar is the bar of a curve of n that its point i of points
+// drawn stands for: the last of those the point takes in.
+func strategyCurveBar(i, points, n int) int {
+	if points >= n {
+		return i
+	}
+	return (i+1)*n/points - 1
+}
+
+// strategyCurveTip says how the account stood on bar i of the curve: when,
+// its equity with what it had made by then, and how far under its peak.
+func strategyCurveTip(res *pine.StrategyResult, bars []market.Bar, i int, drawdown float64, loc *time.Location) (when, equity, under string) {
+	if j := res.FirstBar + i; j < len(bars) {
+		when = time.UnixMilli(bars[j].T).In(loc).Format("2006-01-02 15:04")
+	}
+	v := res.InitialCapital
+	if i < len(res.EquityCurve) {
+		v = res.EquityCurve[i]
+	}
+	equity = lang.F("账户权益 %s", formatUSD(v))
+	if res.InitialCapital > 0 {
+		equity += " (" + pctText((v/res.InitialCapital-1)*100, 1) + ")"
+	}
+	return when, equity, lang.F("回撤 %s", pctText(-drawdown, 1))
+}
+
 // drawStrategyEquityCurve paints the mark-to-market equity curve (top) and
-// underwater drawdown curve (bottom) inside r.
-func drawStrategyEquityCurve(p *ui.Painter, r ui.Rect, res *pine.StrategyResult, k palette) {
+// underwater drawdown curve (bottom) inside r, and what they were on the bar
+// under the pointer.
+func drawStrategyEquityCurve(p *ui.Painter, r ui.Rect, res *pine.StrategyResult, k palette, bars []market.Bar, at strategyCurveHover) {
 	if r.W <= 32 || r.H <= 32 {
 		return
 	}
@@ -932,12 +1026,39 @@ func drawStrategyEquityCurve(p *ui.Painter, r ui.Rect, res *pine.StrategyResult,
 
 	// Right-side scale annotations.
 	axX := eqRect.X + eqRect.W + 8
-	label(p, axX, eqRect.Y+5, span(formatWholeUSD(hi), 10, k.muted, 0), alignStart)
+	label(p, axX, eqRect.Y+5, span(sideMoney(at.live, formatWholeUSD(hi)), 10, k.muted, 0), alignStart)
 	lastY := min(max(yEq(res.Equity), eqRect.Y+18), eqRect.Y+eqRect.H-5)
-	label(p, axX, lastY, span(formatWholeUSD(res.Equity), 10.5, ink, 600), alignStart)
+	label(p, axX, lastY, span(sideMoney(at.live, formatWholeUSD(res.Equity)), 10.5, ink, 600), alignStart)
 
 	label(p, axX, ddRect.Y+5, span("0%", 9.5, k.muted, 0), alignStart)
 	if maxDD >= 0.01 {
 		label(p, axX, ddRect.Y+ddRect.H-4, span(fmt.Sprintf("-%.1f%%", maxDD), 9.5, k.down, 500), alignStart)
+	}
+
+	if x := at.x - padL; !at.over || len(eqPts) < 2 || x < -padL/2 || x > innerW+padL/2 {
+		return
+	}
+	i := min(max(int(math.Round(float64((at.x-padL)/innerW)*float64(len(eqPts)-1))), 0), len(eqPts)-1)
+	bar := strategyCurveBar(i, len(eqPts), len(curve))
+	x := mid(eqRect.X + eqRect.W*float32(i)/float32(len(eqPts)-1))
+	dash(p, x, eqRect.Y, x, ddRect.Y+ddRect.H, px, k.cross, "")
+	p.Fill(ui.Rect{X: x - 3.5, Y: yEq(curve[bar]) - 3.5, W: 7, H: 7}, k.field, 3.5)
+	p.Fill(ui.Rect{X: x - 2.5, Y: yEq(curve[bar]) - 2.5, W: 5, H: 5}, col, 2.5)
+
+	when, equity, under := strategyCurveTip(res, bars, bar, ddFull[bar], at.loc)
+	lines := []ui.Span{span(when, 11, k.onLabel.Alpha(0.7), 400), span(sideMoney(at.live, equity), 12, k.onLabel, 600), span(under, 11, k.onLabel.Alpha(0.85), 400)}
+	const padX, padY, lineH, away = float32(9), float32(6), float32(17), float32(12)
+	var w float32
+	for _, sp := range lines {
+		tw, _ := paintTextSize(p, 0, sp)
+		w = max(w, tw)
+	}
+	tip := ui.Rect{X: x + away, Y: eqRect.Y, W: w + 2*padX, H: float32(len(lines))*lineH + 2*padY}
+	if tip.X+tip.W > eqRect.X+eqRect.W {
+		tip.X = x - away - tip.W
+	}
+	p.Fill(tip, k.label, 5)
+	for n, sp := range lines {
+		label(p, tip.X+padX, tip.Y+padY+(float32(n)+0.5)*lineH, sp, alignStart)
 	}
 }

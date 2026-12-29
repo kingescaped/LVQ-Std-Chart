@@ -48,6 +48,8 @@ type chartWindow struct {
 // osWindow is what a chartWindow needs of the system's window.
 type osWindow interface {
 	Focus()
+	Show()
+	Hide()
 	Destroy()
 	SetTitle(string)
 }

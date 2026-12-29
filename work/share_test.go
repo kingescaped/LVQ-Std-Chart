@@ -27,12 +27,13 @@ func shareSource(t *testing.T) *application {
 	a.set.Oanda = oandaSettings{Token: "oanda-secret-token", Account: "001-001-1234567-001"}
 	a.set.TradeNotify.Webhook = "https://hooks.example/notify-secret"
 	a.set.AutoTrade.SignalWebhook = "https://hooks.example/signal-secret"
+	a.set.Phone = phoneSettings{Telegram: true, Token: "telegram-secret", Chat: 1}
 	a.trading.Profiles = []trading.Config{{ID: "acct", Exchange: trading.Binance, Market: trading.Spot, APIKey: "api-key-secret", Secret: "api-secret-secret"}}
 	a.realTrade.Config = a.trading.Profiles[0]
 	return a
 }
 
-var shareSecrets = []string{"a-secret", "a-user", "oanda-secret-token", "001-001-1234567-001", "notify-secret", "signal-secret", "api-key-secret", "api-secret-secret", "TqPass", "Oanda"}
+var shareSecrets = []string{"a-secret", "a-user", "oanda-secret-token", "001-001-1234567-001", "notify-secret", "signal-secret", "telegram-secret", "api-key-secret", "api-secret-secret", "TqPass", "Oanda"}
 
 // unpack is what a share link carries, as JSON.
 func unpack(t *testing.T, link string) string {

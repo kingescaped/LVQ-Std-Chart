@@ -147,11 +147,11 @@ func (a *application) render() {
 	a.syncBooks()
 	a.shortcuts()
 	type panels struct {
-		tools, book, gex, fold bool
-		watch                  string
+		tools, book, gex, fold, bot bool
+		watch                       string
 	}
 	panelState := modelValue(a, func() panels {
-		return panels{a.set.DrawTools, a.set.OrderBook, a.set.GEX, a.set.Chart.WatchFolded, a.set.Chart.Watchlist}
+		return panels{a.set.DrawTools, a.set.OrderBook, a.set.GEX, a.set.Chart.WatchFolded, a.set.Chart.BotPanel, a.set.Chart.Watchlist}
 	})
 	layoutState := modelValue(a, func() tabSelection {
 		return tabSelection{a.set.Tab, a.maxed, a.set.Layout}
@@ -195,8 +195,8 @@ func (a *application) render() {
 			})
 			ui.Show(func() bool { return panelState.Get().book }, func() { region(a.orderBookPanel) })
 			ui.Show(func() bool { return panelState.Get().gex }, func() { region(a.gexPanel) })
-			ui.Show(func() bool { return panelState.Get().watch == "" }, func() {
-				ui.DynamicOn(func() bool { return panelState.Get().fold }, func(bool) {
+			ui.Show(func() bool { p := panelState.Get(); return p.watch == "" || p.bot }, func() {
+				ui.DynamicOn(func() panels { p := panelState.Get(); return panels{fold: p.fold, bot: p.bot, watch: p.watch} }, func(panels) {
 					region(func(t *ui.Theme, k palette) { a.watchlist(t, k, watchCol) })
 				})
 			})
@@ -366,11 +366,12 @@ func (a *application) toolbar(t *ui.Theme, k palette) {
 				state  int
 				replay bool
 				err    string
+				lost   string
 				sym    string
 				feed   market.FeedMeta
 			}
 			ui.DynamicOn(modelValue(a, func() streamStatus {
-				return streamStatus{a.stream, a.replay.active, a.err, a.symbol, a.feedMeta(a.symbol)}
+				return streamStatus{a.stream, a.replay.active, a.err, a.streamErr, a.symbol, a.feedMeta(a.symbol)}
 			}).Get, func(streamStatus) {
 				a.status(t, k)
 			})
@@ -628,7 +629,11 @@ func (a *application) status(t *ui.Theme, k palette) {
 	} else {
 		row.Style(mygostyle.Height(28), mygostyle.Padding(0, 14, 0, 8)).Label(text)
 	}
-	row.Tooltip(text + " · " + a.feedTip(a.symbol))
+	tip := a.feedTip(a.symbol)
+	if a.stream == reconnecting && a.streamErr != "" && !a.replay.active {
+		tip = a.streamErr
+	}
+	row.Tooltip(text + " · " + tip)
 	row.Children(func() {
 		ui.Box().Style(mygostyle.Width(7), mygostyle.Height(7), mygostyle.Radius(3.5), mygostyle.Background(col))
 		if !folded {
@@ -689,7 +694,9 @@ func (a *application) chartArea(t *ui.Theme, k palette) {
 		}
 		// Over all the charts, once: the bar of favorite tools and the
 		// notices of the indicators folder.
-		fav := modelValue(a, func() string { return strings.Join(a.set.FavTools, "|") + fmt.Sprint(a.favOn(), a.set.FavTop) })
+		fav := modelValue(a, func() string {
+			return strings.Join(a.set.FavTools, "|") + fmt.Sprint(a.favOn(), a.set.FavTop, len(a.activeCell().bars) > 0)
+		})
 		ui.Dynamic(func() { fav.Get(); area.Size().Get(); a.area = area.Bounds(); a.favBar(t, k) })
 		type notifications struct {
 			rows      [3]notice
@@ -1562,15 +1569,24 @@ func (a *application) glideStep(now time.Time, still bool) bool {
 // watchlist is the column on the right: the watched markets, headed by the
 // list's bar, whose 🔍 opens the symbol search; w is how wide it is.
 func (a *application) watchlist(t *ui.Theme, k palette, w *ui.Signal[float32]) {
-	if a.set.Chart.WatchFolded {
+	if a.set.Chart.WatchFolded && a.set.Chart.Watchlist == "" {
 		a.watchFoldStrip(t, k)
 		return
 	}
 	panel(ui.Column().Key("watch-column"), k).Style(mygostyle.Width(w), mygostyle.Height(mygostyle.Fill), mygostyle.NoShrink(true)).Children(func() {
 		ui.Box().Style(mygostyle.Height(6), mygostyle.NoShrink(true))
-		a.watchBar(t, k)
-		a.watchTable(t, k, w.Get, false)
-		a.watchDetail(t, k)
+		tradeRegion(a, a.hasBotTab, func() {
+			if a.hasBotTab() {
+				a.sideTabs(t, k)
+			}
+		})
+		if a.set.Chart.BotPanel {
+			a.botPanel(t, k)
+		} else {
+			a.watchBar(t, k)
+			a.watchTable(t, k, w.Get, false)
+			a.watchDetail(t, k)
+		}
 		a.watchSplitter(k, w)
 	})
 }

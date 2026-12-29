@@ -41,7 +41,8 @@ func (a *application) activeStrategyResult() strategyReport {
 		}
 	}
 	if out.res == nil {
-		out.res = &pine.StrategyResult{InitialCapital: active.kind.script.Strategy.InitialCapital, Equity: active.kind.script.Strategy.InitialCapital, Cash: active.kind.script.Strategy.InitialCapital}
+		cfg := active.kind.script.StrategyWith(active.ind.Params)
+		out.res = &pine.StrategyResult{InitialCapital: cfg.InitialCapital, Equity: cfg.InitialCapital, Cash: cfg.InitialCapital}
 	}
 	return out
 }
@@ -59,7 +60,7 @@ func (a *application) exportStrategyExcel() {
 	base, _ := a.names(a.symbol)
 	iv, _ := intervalOf(a.interval)
 	name := fmt.Sprintf("backtest-%s-%s-%s.xlsx", base, iv.name(), time.Now().Format("20060102-150405"))
-	sheets := strategyReportSheets(report.strategyEntry, report.res, len(bars), a.set.Chart.loc())
+	sheets := strategyReportSheets(report.strategyEntry, report.res, a.symbol, len(bars), a.set.Chart.loc())
 	data, err := buildXLSX(append(sheets, a.strategyInputsSheet(report)))
 	if err != nil {
 		a.notify(lang.F("Excel 没导出上：%s", err), "")
@@ -83,7 +84,7 @@ func (a *application) strategyInputsSheet(r strategyReport) xlsxSheet {
 	}
 	base, _ := a.names(a.symbol)
 	iv, _ := intervalOf(a.interval)
-	cfg := r.kind.script.Strategy
+	cfg := r.kind.script.StrategyWith(r.params)
 	rows := [][]any{
 		{lang.T("回测背景")},
 		{lang.T("策略|表头"), lang.T(r.kind.name)},
@@ -101,9 +102,9 @@ func (a *application) strategyInputsSheet(r strategyReport) xlsxSheet {
 	return xlsxSheet{Name: lang.T("参数|工作表"), Rows: rows}
 }
 
-// strategyReportSheets builds the workbook's sheets from a backtest result,
-// with its times in loc.
-func strategyReportSheets(e strategyEntry, res *pine.StrategyResult, barCount int, loc *time.Location) []xlsxSheet {
+// strategyReportSheets builds the workbook's sheets from a backtest result on
+// symbol, with its times in loc.
+func strategyReportSheets(e strategyEntry, res *pine.StrategyResult, symbol string, barCount int, loc *time.Location) []xlsxSheet {
 	summary := xlsxSheet{Name: lang.T("绩效摘要"), Rows: [][]any{
 		{lang.T("指标"), lang.T("数值")},
 		{lang.T("策略"), lang.T(e.kind.name)},
@@ -128,7 +129,7 @@ func strategyReportSheets(e strategyEntry, res *pine.StrategyResult, barCount in
 	}}
 
 	trades := xlsxSheet{Name: lang.T("交易记录"), Rows: [][]any{
-		{lang.T("序号"), lang.T("方向"), lang.T("数量"), lang.T("开仓时间"), lang.T("平仓时间"), lang.T("开仓价"), lang.T("平仓价"), lang.T("手续费"), lang.T("盈亏"), lang.T("收益率 %"), lang.T("累计权益"), lang.T("开仓信号"), lang.T("平仓信号")},
+		{lang.T("序号"), lang.T("方向"), lang.T(strategyQtyLabel(symbol)), lang.T("开仓时间"), lang.T("平仓时间"), lang.T("开仓价"), lang.T("平仓价"), lang.T("手续费"), lang.T("盈亏"), lang.T("收益率 %"), lang.T("累计权益"), lang.T("开仓信号"), lang.T("平仓信号")},
 	}}
 	for _, tr := range res.Trades {
 		side := lang.T("多")
@@ -136,7 +137,7 @@ func strategyReportSheets(e strategyEntry, res *pine.StrategyResult, barCount in
 			side = lang.T("空")
 		}
 		trades.Rows = append(trades.Rows, []any{
-			tr.ID, side, tr.Qty,
+			tr.ID, side, strategyQty(symbol, tr.Qty),
 			xlsxTime(tr.EntryTime, loc), xlsxTime(tr.ExitTime, loc),
 			tr.Entry, tr.Exit, tr.Fee,
 			tr.PnL, tr.ReturnPct, tr.CumEquity,
@@ -145,7 +146,7 @@ func strategyReportSheets(e strategyEntry, res *pine.StrategyResult, barCount in
 	}
 
 	signals := xlsxSheet{Name: lang.T("信号"), Rows: [][]any{
-		{lang.T("K 线序号"), lang.T("时间"), lang.T("类型"), "ID", lang.T("方向"), lang.T("价格"), lang.T("数量"), lang.T("止损"), lang.T("止盈"), lang.T("备注")},
+		{lang.T("K 线序号"), lang.T("时间"), lang.T("类型"), "ID", lang.T("方向"), lang.T("价格"), lang.T(strategyQtyLabel(symbol)), lang.T("止损"), lang.T("止盈"), lang.T("备注")},
 	}}
 	for _, s := range res.Signals {
 		side := "" // a full close has no side
@@ -156,7 +157,7 @@ func strategyReportSheets(e strategyEntry, res *pine.StrategyResult, barCount in
 		}
 		signals.Rows = append(signals.Rows, []any{
 			s.Bar, xlsxTime(s.Time, loc), s.Kind, s.ID,
-			side, s.Price, s.Qty, s.SL, s.TP, s.Comment,
+			side, s.Price, strategyQty(symbol, s.Qty), s.SL, s.TP, s.Comment,
 		})
 	}
 

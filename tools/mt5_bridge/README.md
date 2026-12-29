@@ -15,7 +15,7 @@ computer, and answers programs on this computer only: requests from web pages ar
    pip install MetaTrader5 aiohttp tzdata
    ```
 
-3. Download [`mt5_bridge.py`](https://raw.githubusercontent.com/kingescaped/LVQ-Std-Chart/main/tools/mt5_bridge/mt5_bridge.py) and start it:
+3. Download [`mt5_bridge.py`](https://raw.githubusercontent.com/kingescaped/LVQ-Studio-Chart/main/tools/mt5_bridge/mt5_bridge.py) and start it:
 
    ```
    python mt5_bridge.py

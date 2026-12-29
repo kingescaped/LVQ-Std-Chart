@@ -267,6 +267,16 @@ func scriptRangeFor(ind *indicator, k *indKind, s *series, from, to int, lo, hi 
 	return lo, hi
 }
 
+// hidesSimulated is whether what ind's script marks its simulated trades with
+// is left out: the live side has the real ones.
+func (a *application) hidesSimulated(ind *indicator, k *indKind) bool {
+	return k.script != nil && k.script.IsStrategy && a.liveShown(ind)
+}
+
+// simulatedPlot is whether a strategy's plot goes with its positions, as their
+// stops do: a line that breaks between them.
+func simulatedPlot(pl pine.Plot) bool { return pl.Style == pine.StyleLineBr }
+
 // drawScript draws what ind's script worked out on cv.
 func (a *application) drawScript(cv canvas, ind *indicator, k *indKind, s *series) {
 	if s == nil || s.vm == nil || s.vm.Err != nil || k.script == nil {
@@ -317,10 +327,11 @@ func (a *application) drawScript(cv canvas, ind *indicator, k *indKind, s *serie
 		yy := cv.mid(cv.y(v))
 		dash(p, cv.r.X, yy, cv.r.X+cv.r.W, yy, float32(max(h.Width, 1))*cv.px, c, pattern)
 	}
+	live := a.hidesSimulated(ind, k)
 	// The bars and areas first, behind the lines, which they would cut.
 	for pass := 0; pass < 2; pass++ {
 		for j, pl := range sc.Plots {
-			if plotOff(ind, k, s, j) || j >= len(s.out) || !cv.holds(pl.ForceOverlay) {
+			if plotOff(ind, k, s, j) || j >= len(s.out) || !cv.holds(pl.ForceOverlay) || live && simulatedPlot(pl) {
 				continue
 			}
 			bars := pl.Style == pine.StyleColumns || pl.Style == pine.StyleHistogram || pl.Style == pine.StyleArea || pl.Style == pine.StyleAreaBr || pl.OHLC()
@@ -331,7 +342,7 @@ func (a *application) drawScript(cv canvas, ind *indicator, k *indKind, s *serie
 		}
 	}
 	for j, sh := range sc.Shapes {
-		if key := fmt.Sprintf("shape:%d", j); ind.itemHidden(key) || s.off(key) || !cv.holds(sh.ForceOverlay) {
+		if key := fmt.Sprintf("shape:%d", j); live || ind.itemHidden(key) || s.off(key) || !cv.holds(sh.ForceOverlay) {
 			continue
 		}
 		drawShapes(cv, ind, s, j, sh)

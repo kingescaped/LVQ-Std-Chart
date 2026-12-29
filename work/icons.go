@@ -433,6 +433,7 @@ const (
 	iconBadge                     // a future's or an index's mark
 	iconLogo                      // a coin's picture or a stock's logo
 	iconLeveraged                 // what a leveraged token tracks, with its leverage
+	iconPair                      // a broker's pair: key's disc before fallback's
 )
 
 // iconSpec is how sym's icon is drawn now: read again as the lists and the
@@ -460,6 +461,8 @@ func (a *application) symIcon(sym string, size float32) ui.Element {
 				letterDisc(s.key, size)
 			case iconBadge:
 				badgeDisc(lang.T(s.text), mygostyle.Hex(s.color), size)
+			case iconPair:
+				ui.Image(pairSVG(s.key, s.fallback)).Style(mygostyle.Width(size), mygostyle.Height(size))
 			case iconLeveraged:
 				a.leveragedIcon(s.key, s.fallback, s.tag, size)
 			default:
@@ -479,6 +482,9 @@ func (a *application) iconSpec(sym string) iconSpec {
 	}
 	if b, ok := a.badgeOf(sym); ok {
 		return iconSpec{kind: iconBadge, text: b.text, color: b.color}
+	}
+	if s, ok := brokerIcon(sym); ok {
+		return s
 	}
 	if market.IsListed(sym) {
 		return iconSpec{kind: iconLetter, key: base}

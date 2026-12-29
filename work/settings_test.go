@@ -847,7 +847,7 @@ func TestNewChartsHoldTheirScale(t *testing.T) {
 // row too long for it wrapping (issue 238).
 func TestSettingsRowsFit(t *testing.T) {
 	t.Cleanup(func() { lang.Set("") })
-	for _, tag := range []string{"zh-Hans", "en", "es"} {
+	for _, tag := range []string{"zh-Hans", "en", "es", "vi"} {
 		lang.Set(tag)
 		a := testApp()
 		tt := newTester(a, true)

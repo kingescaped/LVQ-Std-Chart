@@ -124,7 +124,11 @@ func (a *application) klineProfile(sym string) (source, kind, profile string) {
 	case market.IsBiquote(sym):
 		source, kind, profile = "Biquote", "forex", "default"
 	case market.IsExness(sym):
+		// Accounts have prices of their own, also of markets named alike.
 		source, kind, profile = "Exness", "cfd", "default"
+		if cfg, ok := a.exnessProfile(); ok {
+			profile = cfg.AccountID
+		}
 	case market.IsMT5(sym):
 		source, kind, profile = "MT5", "cfd", "default"
 	case market.IsPSX(sym):

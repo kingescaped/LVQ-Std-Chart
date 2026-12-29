@@ -31,6 +31,14 @@ const securityIdle = 5 * time.Minute
 // securityBars answers request.security for sym at tf (Pine's bar size) on
 // the main thread.
 func (a *application) securityBars(sym, tf string) ([]market.Bar, error) {
+	return a.securityBarsFrom(sym, tf, "", a.compareBarFeed)
+}
+
+// runAccountMark, before the account's number, ends the key of a feed read
+// for a strategy with an account the charts do not read.
+const runAccountMark = " @"
+
+func (a *application) securityBarsFrom(sym, tf, mark string, feedOf func(string) market.Feed) ([]market.Bar, error) {
 	iv, ok := pine.IntervalKey(tf)
 	if !ok {
 		return nil, errors.New(lang.F("认不出周期 %s", tf))
@@ -44,10 +52,10 @@ func (a *application) securityBars(sym, tf string) ([]market.Bar, error) {
 	default:
 		return nil, errors.New(lang.F("%s 没有秒级 K 线", sym))
 	}
-	key := sym + " " + iv
+	key := sym + " " + iv + mark
 	f := a.secFeeds[key]
 	if f == nil {
-		f = a.startSecurityFeed(key, sym, iv)
+		f = a.startSecurityFeed(key, sym, iv, feedOf(sym))
 	}
 	f.used = time.Now()
 	switch {
@@ -82,7 +90,7 @@ func (a *application) replaySecurity(end int64) func(sym, tf string) ([]market.B
 	}
 }
 
-func (a *application) startSecurityFeed(key, sym, iv string) *securityFeed {
+func (a *application) startSecurityFeed(key, sym, iv string, feed market.Feed) *securityFeed {
 	now := time.Now()
 	for k, old := range a.secFeeds {
 		if now.Sub(old.used) > securityIdle {
@@ -96,7 +104,6 @@ func (a *application) startSecurityFeed(key, sym, iv string) *securityFeed {
 		a.secFeeds = map[string]*securityFeed{}
 	}
 	a.secFeeds[key] = f
-	feed := a.compareBarFeed(sym)
 	land := func(apply func()) {
 		a.post(func() {
 			if a.secFeeds[key] != f {

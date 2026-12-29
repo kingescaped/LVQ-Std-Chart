@@ -73,6 +73,7 @@ func init() {
 		"持仓数量已达上限":                          "Too many open positions",
 		"价格已变动（重新报价），请重试":                   "The price moved (requote); try again",
 		"成交被拒绝":                             "Execution rejected",
+		"下单手数":                              "Order size in lots",
 	} {
 		en[zh] = enText
 	}

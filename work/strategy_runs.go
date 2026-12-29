@@ -215,6 +215,15 @@ func (a *application) autoSettingsFor(run *autoTradeRuntime) autoRunSettings {
 	return src
 }
 
+// autoSizeModes are the ways a run on account may size its entries, the
+// usual one first.
+func autoSizeModes(account trading.Config) []tradeOption {
+	if account.Exchange == trading.Exness {
+		return []tradeOption{{"strategy", lang.T("按策略")}, {"fixed", lang.T("固定手数")}}
+	}
+	return []tradeOption{{"percent", lang.T("百分比")}, {"fixed", lang.T("固定数量")}}
+}
+
 func normalizeAutoSettings(src autoRunSettings, account trading.Config, custom bool) autoRunCfg {
 	cfg := autoRunCfg{
 		SizeMode: src.SizeMode, SizePct: src.SizePct, Amount: src.Amount,
@@ -225,7 +234,9 @@ func normalizeAutoSettings(src autoRunSettings, account trading.Config, custom b
 		SignalMessage: src.SignalMessage,
 	}
 	if cfg.SizeMode != "fixed" {
-		cfg.SizeMode = "percent"
+		// A lot is no part of the balance: on Exness the strategy sizes its
+		// own entries, from what the account has.
+		cfg.SizeMode = autoSizeModes(account)[0].id
 	}
 	if cfg.SizePct <= 0 || cfg.SizePct > 1 {
 		cfg.SizePct = 0.5
@@ -533,6 +544,26 @@ func (a *application) refreshAutoAccount(st *autoAccountState, ids []realIdentit
 	orderCtx, orderCancel := context.WithTimeout(context.Background(), 30*time.Second)
 	stop := func() { cancel(); orderCancel() }
 	st.Querying, st.queryStop = true, stop
+	if api, ok := client.(interface {
+		ExnessState(context.Context) (trading.ExnessState, error)
+	}); ok && cfg.Exchange == trading.Exness {
+		a.spawn(func() {
+			defer stop()
+			got, err := api.ExnessState(ctx)
+			a.post(func() {
+				if gen != st.gen || trading.ProfileID(st.Config) != trading.ProfileID(cfg) {
+					return
+				}
+				st.Querying, st.queryStop = false, nil
+				st.BalanceErr, st.PositionErr, st.OrderErr = realError(err), realError(err), realError(err)
+				if err == nil {
+					st.Balances, st.Positions, st.Orders, st.AccountLeverages = got.Balances, got.Positions, got.Orders, got.Leverages
+					st.PositionMode, st.Updated = "hedge", time.Now()
+				}
+			})
+		})
+		return
+	}
 	a.spawn(func() {
 		defer stop()
 		balances, be := client.Balances(ctx)
@@ -623,8 +654,9 @@ func (a *application) autoBalance(st *autoAccountState, symbol string) (float64,
 	if st.Config.Market == trading.Perpetual {
 		mode = autoMarginMode(st, symbol)
 	}
-	for _, b := range st.Balances {
-		if strings.EqualFold(b.Asset, "USDT") {
+	for i, b := range st.Balances {
+		// An Exness account has one currency, whatever it is: its first row.
+		if strings.EqualFold(b.Asset, "USDT") || st.Config.Exchange == trading.Exness && i == 0 {
 			total += realValue(b.Total)
 			usable, _ := balanceForMode(b, mode)
 			free += realValue(usable)
@@ -1309,8 +1341,11 @@ func (a *application) autoRunActivity(run *autoTradeRuntime) (orders int, lastAt
 // the settings dialog has been changed.
 func (a *application) autoParamsText(cfg *autoRunCfg) string {
 	size := lang.F("数量 %s", cfg.Amount)
-	if cfg.SizeMode == "percent" {
+	switch cfg.SizeMode {
+	case "percent":
 		size = lang.F("仓位 %s", sizeText(cfg.SizePct))
+	case "strategy": // its stops and its direction come with it
+		return lang.F("手数按策略和账户余额 · 开仓上限 %s", autoMaxText(cfg.MaxOrders))
 	}
 	sl, tp := cfg.SL, cfg.TP
 	if sl == "" {
@@ -1323,11 +1358,14 @@ func (a *application) autoParamsText(cfg *autoRunCfg) string {
 	if cfg.AllowShort {
 		short = lang.T("开")
 	}
-	max := lang.T("不限")
-	if cfg.MaxOrders > 0 {
-		max = strconv.Itoa(cfg.MaxOrders)
+	return lang.F("%s · 止损 %s · 止盈 %s · 跟随空头 %s · 开仓上限 %s", size, sl, tp, short, autoMaxText(cfg.MaxOrders))
+}
+
+func autoMaxText(max int) string {
+	if max > 0 {
+		return strconv.Itoa(max)
 	}
-	return lang.F("%s · 止损 %s · 止盈 %s · 跟随空头 %s · 开仓上限 %s", size, sl, tp, short, max)
+	return lang.T("不限")
 }
 
 // autoRunStatus is a short human label for a run's state, for the manager.
@@ -1519,6 +1557,8 @@ func (a *application) armRun(run *autoTradeRuntime) bool {
 	run.HaltConfig, run.HaltSymbol = trading.Config{}, ""
 	run.ClosingOrders = nil
 	run.LastMessage = lang.T("已启动")
+	delete(a.stratSides, run.IndID)
+	run.follow = nil
 	run.Seen = map[string]bool{}
 	run.Queue = nil
 	closed, _, ok := a.runBarTimes(run)
@@ -1568,12 +1608,11 @@ func (a *application) autoRunEditor(t *ui.Theme, k palette, run *autoTradeRuntim
 			ui.Row().Style(mygostyle.Grow(1)).Style(mygostyle.MinWidth(0)).Style(mygostyle.Gap(8)).Style(mygostyle.Align(mygostyle.Center)).Children(controls)
 		})
 	}
-	modeValue := modelValue(a, func() string {
-		if run.EditDraft.SizeMode == "fixed" {
-			return "fixed"
-		}
-		return "percent"
-	})
+	account := func() trading.Config {
+		cfg, _ := a.autoAccountByID(run.EditDraft.AccountID)
+		return cfg
+	}
+	modeValue := modelValue(a, func() string { return normalizeAutoSettings(run.EditDraft, account(), false).SizeMode })
 	ui.Column().Style(mygostyle.Width(mygostyle.Fill)).Style(mygostyle.Padding(10, 12, 12, 12)).Style(mygostyle.Gap(6)).Style(mygostyle.Margin(10, 0, 4, 0)).Style(mygostyle.Background(k.field)).Style(mygostyle.Radius(8)).Children(func() {
 		ui.Text(lang.T("修改后需重新启动该策略才会生效；编辑时已停止运行。")).Style(mygostyle.FontSize(11.5)).Style(mygostyle.TextColor(t.TextMuted))
 		ui.Text(lang.T("不同账户可运行相同品种；同一账户同一品种只能有一个运行。")).Style(mygostyle.FontSize(11)).Style(mygostyle.TextColor(t.TextMuted))
@@ -1599,15 +1638,17 @@ func (a *application) autoRunEditor(t *ui.Theme, k palette, run *autoTradeRuntim
 				})
 		})
 		field("方式", func() {
-			modes := []tradeOption{{"percent", lang.T("百分比")}, {"fixed", lang.T("固定数量")}}
 			ui.Dynamic(func() {
-				tradeSegments(t, k, "run-size-"+run.Key, modes, modeValue.Get(), false, func(m string) {
+				tradeSegments(t, k, "run-size-"+run.Key, autoSizeModes(account()), modeValue.Get(), false, func(m string) {
 					run.EditDraft.SizeMode = m
 					a.publishUI()
 				})
 			})
 		})
 		ui.Dynamic(func() {
+			if modeValue.Get() == "strategy" {
+				return
+			}
 			if modeValue.Get() == "fixed" {
 				field("数量", func() {
 					sig_run_EditDraft_Amount := ui.NewSignal(run.EditDraft.Amount)
@@ -1641,13 +1682,17 @@ func (a *application) autoRunEditor(t *ui.Theme, k palette, run *autoTradeRuntim
 				})
 			})
 		})
-		field("止损", func() {
-			sig_run_EditDraft_SL := ui.NewSignal(run.EditDraft.SL)
-			ui.TextInput(sig_run_EditDraft_SL).OnChange(func() { run.EditDraft.SL = sig_run_EditDraft_SL.Peek() }).Style(mygostyle.Grow(1)).Style(mygostyle.MinWidth(0)).Style(mygostyle.Height(32)).Style(mygostyle.FontSize(13)).Style(mygostyle.Background(k.field)).Key("run-sl-" + run.Key).Label(lang.T("止损"))
-		})
-		field("止盈", func() {
-			sig_run_EditDraft_TP := ui.NewSignal(run.EditDraft.TP)
-			ui.TextInput(sig_run_EditDraft_TP).OnChange(func() { run.EditDraft.TP = sig_run_EditDraft_TP.Peek() }).Style(mygostyle.Grow(1)).Style(mygostyle.MinWidth(0)).Style(mygostyle.Height(32)).Style(mygostyle.FontSize(13)).Style(mygostyle.Background(k.field)).Key("run-tp-" + run.Key).Label(lang.T("止盈"))
+		// The strategy's own size comes with its own direction and stops.
+		typed := modelValue(a, func() bool { return normalizeAutoSettings(run.EditDraft, account(), false).SizeMode != "strategy" })
+		ui.Show(typed, func() {
+			field("止损", func() {
+				sig_run_EditDraft_SL := ui.NewSignal(run.EditDraft.SL)
+				ui.TextInput(sig_run_EditDraft_SL).OnChange(func() { run.EditDraft.SL = sig_run_EditDraft_SL.Peek() }).Style(mygostyle.Grow(1)).Style(mygostyle.MinWidth(0)).Style(mygostyle.Height(32)).Style(mygostyle.FontSize(13)).Style(mygostyle.Background(k.field)).Key("run-sl-" + run.Key).Label(lang.T("止损"))
+			})
+			field("止盈", func() {
+				sig_run_EditDraft_TP := ui.NewSignal(run.EditDraft.TP)
+				ui.TextInput(sig_run_EditDraft_TP).OnChange(func() { run.EditDraft.TP = sig_run_EditDraft_TP.Peek() }).Style(mygostyle.Grow(1)).Style(mygostyle.MinWidth(0)).Style(mygostyle.Height(32)).Style(mygostyle.FontSize(13)).Style(mygostyle.Background(k.field)).Key("run-tp-" + run.Key).Label(lang.T("止盈"))
+			})
 		})
 		field("开仓上限", func() {
 			sig_run_EditMax := ui.NewSignal(run.EditMax)
@@ -1676,8 +1721,10 @@ func (a *application) autoRunEditor(t *ui.Theme, k palette, run *autoTradeRuntim
 			ui.TextArea(sig_run_EditDraft_SignalMessage).Placeholder(defaultSignalMessage).OnChange(func() { run.EditDraft.SignalMessage = sig_run_EditDraft_SignalMessage.Peek() }).Style(mygostyle.Grow(1)).Style(mygostyle.MinWidth(0)).Style(mygostyle.Height(72)).Style(mygostyle.FontSize(11)).Style(mygostyle.Background(k.field)).Key("run-signal-message-" + run.Key).Label(lang.T("信号消息模板"))
 		})
 		ui.Row().Style(mygostyle.Width(mygostyle.Fill)).Style(mygostyle.Gap(8)).Style(mygostyle.Align(mygostyle.Center)).Children(func() {
-			sig_run_EditDraft_AllowShort := ui.NewSignal(run.EditDraft.AllowShort)
-			ui.Checkbox(sig_run_EditDraft_AllowShort, lang.T("允许做空")).OnChange(func() { run.EditDraft.AllowShort = sig_run_EditDraft_AllowShort.Peek() }).Key("run-short-" + run.Key).Style(mygostyle.Shrink(0))
+			ui.Show(typed, func() {
+				sig_run_EditDraft_AllowShort := ui.NewSignal(run.EditDraft.AllowShort)
+				ui.Checkbox(sig_run_EditDraft_AllowShort, lang.T("允许做空")).OnChange(func() { run.EditDraft.AllowShort = sig_run_EditDraft_AllowShort.Peek() }).Key("run-short-" + run.Key).Style(mygostyle.Shrink(0))
+			})
 			ui.PrimaryButton(lang.T("保存")).Key("run-save-" + run.Key).OnClick(func() {
 				if n, err := strconv.Atoi(strings.TrimSpace(run.EditMax)); err == nil && n >= 0 {
 					run.EditDraft.MaxOrders = n
@@ -1790,7 +1837,7 @@ func (a *application) autoManagerView(t *ui.Theme, k palette) {
 								ink = k.up
 							}
 							status := a.autoRunStatus(run)
-							if run.On && run.Error == "" && run.Wait == "" && logMsg != "" {
+							if run.On && run.Error == "" && run.Wait == "" && logMsg != "" && !followsPosition(run) {
 								status = logMsg
 							}
 							shownOrders, shownAt := run.Orders, run.LastAt

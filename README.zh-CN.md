@@ -6,11 +6,11 @@
 
 **替代 TradingView 最好的开源原生桌面看图软件（Windows / macOS / Linux）**
 
-[English](README.md) · **简体中文** · [下载最新版](https://github.com/kingescaped/LVQ-Std-Chart/releases/latest) · [更新记录](CHANGELOG.md)
+[English](README.md) · **简体中文** · [下载最新版](https://github.com/kingescaped/LVQ-Studio-Chart/releases/latest) · [更新记录](CHANGELOG.md)
 
-[![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-23272e?style=flat-square&logo=windows&logoColor=white)](https://github.com/kingescaped/LVQ-Std-Chart/releases/latest)
-[![macOS 13+ Apple Silicon and Intel](https://img.shields.io/badge/macOS-13%2B%20Apple%20Silicon%20%7C%20Intel-23272e?style=flat-square&logo=apple&logoColor=white)](https://github.com/kingescaped/LVQ-Std-Chart/releases/latest)
-[![Linux x64](https://img.shields.io/badge/Linux-x64-23272e?style=flat-square&logo=linux&logoColor=white)](https://github.com/kingescaped/LVQ-Std-Chart/releases/latest)
+[![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-23272e?style=flat-square&logo=windows&logoColor=white)](https://github.com/kingescaped/LVQ-Studio-Chart/releases/latest)
+[![macOS 13+ Apple Silicon and Intel](https://img.shields.io/badge/macOS-13%2B%20Apple%20Silicon%20%7C%20Intel-23272e?style=flat-square&logo=apple&logoColor=white)](https://github.com/kingescaped/LVQ-Studio-Chart/releases/latest)
+[![Linux x64](https://img.shields.io/badge/Linux-x64-23272e?style=flat-square&logo=linux&logoColor=white)](https://github.com/kingescaped/LVQ-Studio-Chart/releases/latest)
 [![Go 1.27](https://img.shields.io/badge/Go-1.27-23272e?style=flat-square&logo=go&logoColor=white)](https://go.dev/)
 [![UI MyGo](https://img.shields.io/badge/UI-MyGo-15624a?style=flat-square)](https://github.com/egoist/mygo)
 [![License MIT](https://img.shields.io/badge/license-MIT-15624a?style=flat-square)](LICENSE)
@@ -202,11 +202,11 @@ Binance 永续入场单的保护单在成交后另行提交。待保护记录保
 
 ## 下载安装与快速开始
 
-到 [GitHub Releases](https://github.com/kingescaped/LVQ-Std-Chart/releases/latest) 下载最新版本（`v0.20.11`）：
+到 [GitHub Releases](https://github.com/kingescaped/LVQ-Studio-Chart/releases/latest) 下载最新版本（`v0.20.11`）：
 
 - **macOS 13 及以上**：Apple 芯片下载 `LVQ-Std-Chart-v0.20.11-macos-arm64.dmg`，Intel 下载 `LVQ-Std-Chart-v0.20.11-macos-amd64.dmg`，将 `LVQ Std Chart.app` 拖进「应用程序」再打开。
 - **Windows 10 / 11（x64）**：下载 `LVQ-Std-Chart-v0.20.11-windows-x64.zip`，解压到有写入权限的文件夹（如桌面或 `D:\LVQ Std Chart`，勿放 `Program Files` 以免影响自动更新），双击 `LVQ Std Chart.exe` 即可运行。
-- **Linux（x64，GTK 4.14 及以上）**：安装 `LVQ-Std-Chart-v0.20.11-linux-amd64.deb`（Debian 13+、Ubuntu 24.04+）或 `LVQ-Std-Chart-v0.20.11-linux-amd64.rpm`（Fedora、openSUSE），会自动装好 GTK 并提供 `lvq-std-chart` 命令；Arch Linux 下载 `PKGBUILD` 后运行 `makepkg -si`；也可以运行 `curl -fsSL https://github.com/kingescaped/LVQ-Std-Chart/releases/latest/download/install.sh | sh` 装到当前用户的 `~/.local`，这样应用内更新可用。deb / rpm / PKGBUILD 安装的版本不在应用内更新，随新的安装包升级。
+- **Linux（x64，GTK 4.14 及以上）**：安装 `LVQ-Std-Chart-v0.20.11-linux-amd64.deb`（Debian 13+、Ubuntu 24.04+）或 `LVQ-Std-Chart-v0.20.11-linux-amd64.rpm`（Fedora、openSUSE），会自动装好 GTK 并提供 `lvq-std-chart` 命令；Arch Linux 下载 `PKGBUILD` 后运行 `makepkg -si`；也可以运行 `curl -fsSL https://github.com/kingescaped/LVQ-Studio-Chart/releases/latest/download/install.sh | sh` 装到当前用户的 `~/.local`，这样应用内更新可用。deb / rpm / PKGBUILD 安装的版本不在应用内更新，随新的安装包升级。
 - **界面语言与自动更新**：默认随系统语言自动切换简体中文或 English（「设置 › 外观 › 语言」可手动改，另有测试中的西班牙语，没翻到的显示英文）。软件启动及每 12 小时自动检查 GitHub 新版，支持在「设置 › 关于」一键校验签名并增量更新重启。
 
 ### MetaTrader 5
@@ -215,7 +215,7 @@ LVQ Std Chart 通过一个只读的 Python 小程序 [`mt5_bridge.py`](tools/mt5
 
 1. 打开 MT5 并登录（模拟账户也可以），保持运行。
 2. 安装 [Python 3.12](https://www.python.org/downloads/)（64 位），然后运行 `pip install MetaTrader5 aiohttp tzdata`。
-3. 下载 [`mt5_bridge.py`](https://raw.githubusercontent.com/kingescaped/LVQ-Std-Chart/main/tools/mt5_bridge/mt5_bridge.py)，运行 `python mt5_bridge.py`，窗口不要关。
+3. 下载 [`mt5_bridge.py`](https://raw.githubusercontent.com/kingescaped/LVQ-Studio-Chart/main/tools/mt5_bridge/mt5_bridge.py)，运行 `python mt5_bridge.py`，窗口不要关。
 4. 在 LVQ Std Chart 里按 `Ctrl+K`，「交易所」选 **MT5**，再选品种。
 
 程序会从实时报价读出券商的服务器时间；休市时读不到，就用上次记住的，没有则按 UTC+2/+3（美国夏令时）算。K 线和 MT5 差几个小时的话，用 `--server-tz` 指定：`ny`（UTC+2/+3，美国夏令时）、`eu`（UTC+2/+3，欧洲夏令时）或固定时差如 `3`、`0`。
@@ -225,8 +225,8 @@ LVQ Std Chart 通过一个只读的 Python 小程序 [`mt5_bridge.py`](tools/mt5
 需要 [Go](https://go.dev/dl/)（低于 1.27.3 会自动拉取对应工具链）：
 
 ```sh
-git clone https://github.com/kingescaped/LVQ-Std-Chart
-cd LVQ-Std-Chart/work
+git clone https://github.com/kingescaped/LVQ-Studio-Chart
+cd LVQ-Studio-Chart/work
 go test ./...
 
 # Windows (x64)
@@ -369,7 +369,7 @@ CME 实时行情需要交易所付费授权，公开免费源（Yahoo、TradingV
 
 个人开源项目未购置商业代码签名证书。macOS 请先把 `LVQ Std Chart.app` 拖入「应用程序」，再到「系统设置 › 隐私与安全性」点击「仍要打开」，或执行 `xattr -dr com.apple.quarantine /Applications/LVQ Std Chart.app`；Windows 点击「更多信息」再点「仍要运行」即可。
 
-如果 Windows Defender 把 `LVQ Std Chart.exe` 报成 `Wacatac.B!ml` 之类的木马：结尾的 `!ml` 表示这是机器学习模型的判断，没有签名的新程序容易被误判。先别急着放行，核对一下文件：在 PowerShell 里运行 `Get-FileHash 'LVQ Std Chart.exe'`，结果应与 [Releases](https://github.com/kingescaped/LVQ-Std-Chart/releases) 页面上该版本 `LVQ Std Chart.exe` 旁的 SHA-256 一致。不一致就不要运行，删掉后到 Releases 重新下载；一致但仍被拦截，请开 issue 告诉我们版本号和病毒库版本。
+如果 Windows Defender 把 `LVQ Std Chart.exe` 报成 `Wacatac.B!ml` 之类的木马：结尾的 `!ml` 表示这是机器学习模型的判断，没有签名的新程序容易被误判。先别急着放行，核对一下文件：在 PowerShell 里运行 `Get-FileHash 'LVQ Std Chart.exe'`，结果应与 [Releases](https://github.com/kingescaped/LVQ-Studio-Chart/releases) 页面上该版本 `LVQ Std Chart.exe` 旁的 SHA-256 一致。不一致就不要运行，删掉后到 Releases 重新下载；一致但仍被拦截，请开 issue 告诉我们版本号和病毒库版本。
 
 </details>
 

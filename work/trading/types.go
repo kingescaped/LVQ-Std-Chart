@@ -62,6 +62,7 @@ type Order struct {
 	StopLoss, TakeProfit                                                          string
 	Time                                                                          string // exchange timestamp (raw ms, or RFC3339), used for the trade history
 	AvgPrice                                                                      string // actual average fill price (avgPrice / avgPx / priceAvg), used for realized PnL
+	PositionID                                                                    string // the position an Exness sltp order protects
 	ReduceOnly                                                                    bool
 	Algo                                                                          bool
 }

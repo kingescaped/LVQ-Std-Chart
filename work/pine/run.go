@@ -94,6 +94,7 @@ type Input struct {
 type fixedInput struct {
 	in   Input
 	at   int // how many of Inputs come before it
+	live bool
 	text func(*Machine) string
 }
 
@@ -102,6 +103,9 @@ type fixedInput struct {
 type FixedInput struct {
 	Input
 	At int
+	// Live is a value the script works out from its other inputs and the
+	// bars, as input.text_area(str.tostring(size)): the settings show it.
+	Live bool
 }
 
 // FixedInputs are the inputs the script leaves out of Inputs, as the last
@@ -113,7 +117,7 @@ func (m *Machine) FixedInputs() []FixedInput {
 	var out []FixedInput
 	for _, f := range m.s.fixed {
 		f.in.Fixed = f.text(m)
-		out = append(out, FixedInput{f.in, f.at})
+		out = append(out, FixedInput{f.in, f.at, f.live})
 	}
 	return out
 }
@@ -259,6 +263,9 @@ type Env struct {
 	// only warm its indicators up: no order is taken on them and the result
 	// does not count them.
 	TradeFrom int
+	// Capital, when positive, is what a strategy starts with in place of its
+	// own initial_capital: live trading sizes from the account.
+	Capital float64
 	// Security gives request.security the bars of sym (as OpenBar names
 	// it) at tf (as Pine writes it) when the chart's cannot: another
 	// market's, or a shorter bar size's. ErrSecurityPending while they load;
@@ -373,7 +380,7 @@ func (m *Machine) samePrefix(bars []market.Bar, env Env) bool {
 	if m.parent != nil || m.n < 2 || len(bars) < m.n || bars[m.n-1].T != m.lastTime {
 		return false
 	}
-	if m.env.TradeFrom != env.TradeFrom || m.env.Ticker != env.Ticker || m.env.IntervalMs != env.IntervalMs || m.env.Period != env.Period || m.env.Loc != env.Loc || math.Float64bits(m.env.Tick) != math.Float64bits(env.Tick) {
+	if m.env.TradeFrom != env.TradeFrom || m.env.Capital != env.Capital || m.env.Ticker != env.Ticker || m.env.IntervalMs != env.IntervalMs || m.env.Period != env.Period || m.env.Loc != env.Loc || math.Float64bits(m.env.Tick) != math.Float64bits(env.Tick) {
 		return false
 	}
 	return m.prefix.matches(bars[:m.n-1]) && (!m.usedDay || m.sameCalendar(env))
@@ -397,6 +404,17 @@ func (m *Machine) sameCalendar(env Env) (same bool) {
 		}
 	}
 	return true
+}
+
+// Waiting is whether bars the script asks request.security for are still
+// loading: what it worked out so far is without them.
+func (m *Machine) Waiting() bool {
+	for _, r := range m.secs {
+		if r.ext != nil && r.ext.pending || r.sub != nil && r.sub.Waiting() {
+			return true
+		}
+	}
+	return false
 }
 
 // Runs counts m's runs: its drawings stay as they are between two.
@@ -483,7 +501,11 @@ func (s *Script) Run(m *Machine, bars []market.Bar, inputs []float64, from int, 
 			m.projectedTime = false
 		}
 		if s.IsStrategy {
-			m.strat = newStrategyState(s.Strategy, len(bars))
+			cfg := s.StrategyWith(m.inputs)
+			if env.Capital > 0 {
+				cfg.InitialCapital = env.Capital
+			}
+			m.strat = newStrategyState(cfg, len(bars))
 		} else {
 			m.strat = nil
 		}
@@ -665,6 +687,9 @@ func (s *Script) Run(m *Machine, bars []market.Bar, inputs []float64, from int, 
 		}
 		if m.strat != nil {
 			m.strat.beforeBar(i, bars[i], m.tick())
+			if i == n-1 {
+				m.strat.open = m.strat.openLots(m.tick())
+			}
 		}
 		runBlock(m, s.run)
 		for _, j := range m.histories {

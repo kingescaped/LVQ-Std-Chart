@@ -51,11 +51,15 @@ const defaultRealLeverage = 10.0
 const (
 	defaultRealSizeMode = "percent"
 	defaultRealSizePct  = 0.5
+	defaultRealLots     = "0.01"
 )
 
 // realSizes are the share-of-funds choices on the live toolbar. Paper trading
 // keeps its own list; the live bar adds an 80% option.
 var realSizes = []float64{0.1, 0.25, 0.5, 0.8, 1}
+
+// realLots are the sizes offered on an Exness account.
+var realLots = []string{defaultRealLots, "0.02", "0.05", "0.10", "0.50", "1.00"}
 
 // realLeverage is the leverage the exchange uses for the account's symbol.
 // An open position is the most authoritative source; when there is no position
@@ -335,9 +339,9 @@ func (a *application) realBalance() (float64, float64, float64) {
 func (a *application) realTradingBar(t *ui.Theme, k palette) {
 	tradeCellRegion(a, func() realBarState {
 		s := &a.realTrade
-		return realBarState{s.On && a.trades(), s.Config, s.Symbol, s.Kind, s.SizeMode, s.SizePct, s.MarginMode, s.Writing, s.PositionMode, a.realHere(), a.realHasPosition(), len(a.realOpenOrders()), a.set.RealTagsHidden}
+		return realBarState{s.On && a.trades() && !a.realLocked(), s.Config, s.Symbol, s.Kind, s.SizeMode, s.SizePct, s.MarginMode, s.Writing, s.PositionMode, a.realHere(), a.realHasPosition(), len(a.realOpenOrders()), a.set.RealTagsHidden}
 	}, func() {
-		if a.realTrade.On && a.trades() {
+		if a.realTrade.On && a.trades() && !a.realLocked() {
 			owner := a.cell
 			ui.DynamicOn(owner.chartEl.Size().Get, func(size ui.Size) {
 				a.on(owner, func() { a.buildRealTradingBar(t, k, size) })
@@ -474,9 +478,9 @@ func (a *application) realAccountPill(t *ui.Theme, k palette, compact bool) {
 	text, col := lang.F("权益 %s", a.realMoneyShort()), t.Text
 	if p := a.realAnyPosition(); p != nil {
 		if p.Side == "long" {
-			text, col = lang.F("多 %s", formatCompactSignedUSD(pnl)), k.move(pnl)
+			text, col = lang.F("多 %s", a.realFigure(formatCompactSignedUSD(pnl))), k.move(pnl)
 		} else {
-			text, col = lang.F("空 %s", formatCompactSignedUSD(pnl)), k.move(pnl)
+			text, col = lang.F("空 %s", a.realFigure(formatCompactSignedUSD(pnl))), k.move(pnl)
 		}
 	} else if compact {
 		text = a.realMoneyShort()
@@ -498,9 +502,18 @@ func (a *application) realAccountPill(t *ui.Theme, k palette, compact bool) {
 	})
 }
 
+// realFigure is an amount written in dollars as the account has it: without
+// the $ on an Exness one, whose number counts in a currency of its own.
+func (a *application) realFigure(dollars string) string {
+	if a.realTrade.Config.Exchange == trading.Exness {
+		return strings.Replace(dollars, "$", "", 1)
+	}
+	return dollars
+}
+
 func (a *application) realMoneyShort() string {
 	balance, _, _ := a.realBalance()
-	return formatWholeUSD(balance)
+	return a.realFigure(formatWholeUSD(balance))
 }
 
 // realSymbolHere reports whether the chart actually shows the account's
@@ -626,11 +639,27 @@ func (a *application) realOrderControls(t *ui.Theme, k palette, compact bool) {
 		a.realPriceControls(t, k, compact)
 	}
 	sizeLabel := lang.T("固定数量")
-	if s.SizeMode == "percent" {
+	sizeTip := lang.T("下单数量：固定数量或可用资金百分比")
+	amountValue := ui.NewSignal(s.Amount)
+	lots := s.Config.Exchange == trading.Exness
+	if lots {
+		sizeLabel, sizeTip = lang.T("手数"), lang.T("下单手数")
+	} else if s.SizeMode == "percent" {
 		sizeLabel = sizeText(s.SizePct)
 	}
-	a.paperMenuButton(t, k, "real-size", sizeLabel, lang.T("下单数量：固定数量或可用资金百分比"), &s.SizeMenu, nil, func() {
+	a.paperMenuButton(t, k, "real-size", sizeLabel, sizeTip, &s.SizeMenu, nil, func() {
 		ui.Column().Style(mygostyle.Width(150), mygostyle.Padding(4), mygostyle.Gap(2)).Children(func() {
+			if lots {
+				for _, v := range realLots {
+					paperChoice(t, k, "real-lots-"+v, v, s.Amount == v, s.Writing).OnClick(func() {
+						defer a.publishUI()
+						s.Amount = v
+						amountValue.Set(v)
+						a.setPopup(&s.SizeMenu, false)
+					})
+				}
+				return
+			}
 			paperChoice(t, k, "real-size-fixed", lang.T("固定数量"), s.SizeMode == "fixed", false).OnClick(func() {
 				defer a.publishUI()
 				s.SizeMode = "fixed"
@@ -647,7 +676,6 @@ func (a *application) realOrderControls(t *ui.Theme, k palette, compact bool) {
 		})
 	})
 	if s.SizeMode == "fixed" {
-		amountValue := ui.NewSignal(s.Amount)
 		ui.TextInput(amountValue).OnChange(func() { s.Amount = amountValue.Peek() }).
 			Placeholder(lang.T("数量")).Key("real-amount").Style(mygostyle.Width(86), mygostyle.Height(28), mygostyle.FontSize(12.5), mygostyle.FontFeatures("tnum"), mygostyle.Background(k.bg)).
 			Label(lang.T("真实委托数量")).ReadOnly(s.Writing)
@@ -656,7 +684,9 @@ func (a *application) realOrderControls(t *ui.Theme, k palette, compact bool) {
 	if s.Config.Exchange == trading.Bitget && s.Config.Market == trading.Spot {
 		unit = lang.T("金额")
 	}
-	ui.Text(unit).Style(mygostyle.FontSize(10.5), mygostyle.TextColor(t.TextMuted), mygostyle.SingleLine(true))
+	if !lots { // the menu before the amount says so already
+		ui.Text(unit).Style(mygostyle.FontSize(10.5), mygostyle.TextColor(t.TextMuted), mygostyle.SingleLine(true))
+	}
 	padX := float32(9)
 	if compact {
 		padX = 6
@@ -891,6 +921,20 @@ func sortedRealHistoryDesc(orders []trading.Order) []trading.Order {
 	return out
 }
 
+// markPosition works out what p made at the chart's price, for an exchange
+// that tells neither: Exness gives a position's lots and entry only.
+func (a *application) markPosition(p trading.Position) trading.Position {
+	price, ok := a.livePrice()
+	units := a.lotUnits(a.symbol)
+	if p.MarkPrice != "" || p.UnrealizedPnL != "" || !ok || units <= 0 {
+		return p
+	}
+	entry := realValue(p.EntryPrice)
+	p.MarkPrice = strconv.FormatFloat(price, 'f', -1, 64)
+	p.UnrealizedPnL = strconv.FormatFloat((price-entry)*realValue(p.Amount)*units*float64(followSideOf(p.Side)), 'f', 2, 64)
+	return p
+}
+
 func (a *application) drawRealTrading(p *ui.Painter, plot ui.Rect, y func(float64) float32, k palette) {
 	s := &a.realTrade
 	if !a.realVisibleHere() {
@@ -904,6 +948,7 @@ func (a *application) drawRealTrading(p *ui.Painter, plot ui.Rect, y func(float6
 		if pos.Symbol != s.Symbol {
 			continue
 		}
+		pos = a.markPosition(pos)
 		levels = append(levels, realLevel{Key: fmt.Sprintf("position-%d", i), Kind: "position", Price: realValue(pos.EntryPrice), Position: pos, Label: lang.F("真实持仓 %s · %s · 盈亏 %s", pos.Side, pos.Amount, pos.UnrealizedPnL)})
 	}
 	for i, o := range s.Orders {
@@ -1002,7 +1047,7 @@ func drawRealStopTag(p *ui.Painter, plot ui.Rect, yy float32, price float64, col
 
 func (a *application) realTradingOverlay(t *ui.Theme, k palette) {
 	tradeCellRegion(a, func() realOverlayState {
-		return realOverlayState{a.realVisibleHere(), a.set.RealTagsHidden, firstTradeRow(a.realTrade.Levels), a.realTrade.Revision, a.realTrade.Writing}
+		return realOverlayState{a.realVisibleHere(), a.set.RealTagsHidden, firstTradeRow(a.realTrade.Levels), a.realTrade.Revision, a.realTrade.Writing || a.realLocked()}
 	}, func() { a.buildRealTradingOverlay(t, k) })
 }
 
@@ -1019,6 +1064,7 @@ func (a *application) buildRealTradingOverlay(t *ui.Theme, k palette) {
 	}
 	s := &a.realTrade
 	used := []float32{}
+	locked := a.realLocked()
 	for _, level := range s.Levels {
 		if level.Price <= 0 || level.Revision != s.Revision {
 			continue
@@ -1047,7 +1093,7 @@ func (a *application) buildRealTradingOverlay(t *ui.Theme, k palette) {
 			} else if stopTag {
 				// The visible pill comes from drawRealStopTag. Keep an invisible
 				// hit area so clicking the price still opens the stop editor.
-				ui.ButtonBase().Key("real-level-label-"+level.Key).Style(mygostyle.Width(64), mygostyle.Height(22), mygostyle.NoShrink(true), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center), mygostyle.Background(mygostyle.Transparent), mygostyle.BorderWidth(0), mygostyle.BorderColor(mygostyle.Transparent)).Disabled(s.Writing).OnClick(func() {
+				ui.ButtonBase().Key("real-level-label-"+level.Key).Style(mygostyle.Width(64), mygostyle.Height(22), mygostyle.NoShrink(true), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center), mygostyle.Background(mygostyle.Transparent), mygostyle.BorderWidth(0), mygostyle.BorderColor(mygostyle.Transparent)).Disabled(s.Writing || locked).OnClick(func() {
 					defer a.publishUI()
 					if level.Kind == "preset" {
 						a.setPopup(&s.EntryStopsMenu, true)
@@ -1057,7 +1103,7 @@ func (a *application) buildRealTradingOverlay(t *ui.Theme, k palette) {
 				})
 			} else {
 				price := strconv.FormatFloat(level.Price, 'f', -1, 64)
-				ui.Button(level.Label + " · " + price).Key("real-level-label-" + level.Key).Style(mygostyle.FontSize(11)).Disabled(s.Writing).OnClick(func() {
+				ui.Button(level.Label + " · " + price).Key("real-level-label-" + level.Key).Style(mygostyle.FontSize(11)).Disabled(s.Writing || locked).OnClick(func() {
 					defer a.publishUI()
 					if level.Kind == "preset" {
 						a.setPopup(&s.EntryStopsMenu, true)
@@ -1066,7 +1112,7 @@ func (a *application) buildRealTradingOverlay(t *ui.Theme, k palette) {
 					}
 				})
 			}
-			if level.Kind == "position" {
+			if level.Kind == "position" && !locked {
 				ui.Button(lang.T("平仓")).Key("real-level-close-" + level.Key).Style(mygostyle.FontSize(11)).Disabled(modelValue(a, func() bool { return !a.realCanWrite() })).OnClick(func() {
 					defer a.publishUI()
 					a.reviewRealPositionUI("close", level.Position)
@@ -1121,11 +1167,14 @@ func (a *application) realPositionTag(t *ui.Theme, k palette, level realLevel) {
 		fixedText(ui.Span{Text: side + " " + a.commaPrice(p.Symbol, level.Price), Style: mygostyle.Of(mygostyle.FontSize(11), mygostyle.FontWeight(600), mygostyle.TextColor(ink))})
 	})
 	right.Children(func() {
-		fixedText(ui.Span{Text: formatSignedUSD(pnl) + " (" + pctText(retPct, 1) + ")", Style: mygostyle.Of(mygostyle.FontSize(11), mygostyle.FontWeight(600), mygostyle.TextColor(k.move(pnl)))})
+		fixedText(ui.Span{Text: a.realFigure(formatSignedUSD(pnl)) + " (" + pctText(retPct, 1) + ")", Style: mygostyle.Of(mygostyle.FontSize(11), mygostyle.FontWeight(600), mygostyle.TextColor(k.move(pnl)))})
 	})
 	submit := func() {
 		defer a.publishUI()
 		a.editRealStops(p)
+	}
+	if a.realLocked() {
+		return // its stops are the strategy's
 	}
 	left.OnClick(submit)
 	right.OnClick(submit)
@@ -1423,6 +1472,9 @@ func (a *application) buildRealTradingDialog(t *ui.Theme, k palette) {
 // realUnit is what an account's order and position quantities count:
 // contracts on a perpetual sized in them, else base coins.
 func realUnit(cfg trading.Config) string {
+	if cfg.Exchange == trading.Exness {
+		return lang.T("手数")
+	}
 	if cfg.Market == trading.Perpetual && trading.PerpetualUsesContracts(cfg.Exchange) {
 		return lang.T("张")
 	}
@@ -1531,18 +1583,28 @@ func (a *application) realQuote() string {
 	}
 	return "USDT"
 }
+
+// realUnit follows an amount of the account: the quote it trades in, nothing
+// on an Exness one (realFigure).
+func (a *application) realUnit() string {
+	if a.realTrade.Config.Exchange == trading.Exness {
+		return ""
+	}
+	return " " + a.realQuote()
+}
+
 func (a *application) realMoney(v float64) string {
-	return strconv.FormatFloat(v, 'f', 2, 64) + " " + a.realQuote()
+	return strconv.FormatFloat(v, 'f', 2, 64) + a.realUnit()
 }
 
 // realSignedMoney keeps the sign visible for gains and losses in the report.
 func (a *application) realSignedMoney(v float64) string {
 	if math.Abs(v) < 0.005 {
-		return "0.00 " + a.realQuote()
+		return "0.00" + a.realUnit()
 	}
 	sign := "+"
 	if v < 0 {
 		sign = "-"
 	}
-	return sign + strconv.FormatFloat(math.Abs(v), 'f', 2, 64) + " " + a.realQuote()
+	return sign + strconv.FormatFloat(math.Abs(v), 'f', 2, 64) + a.realUnit()
 }

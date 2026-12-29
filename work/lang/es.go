@@ -321,4 +321,9 @@ var es = map[string]string{
 	"路径":        "Ruta",
 	"%s坐标":      "Escala: %s",
 	"百分比":       "Porcentaje",
+	"打开 LVQ Std Chart": "Abrir LVQ Std Chart",
+	"关闭窗口时": "Al cerrar la ventana",
+	"收进右下角托盘，继续运行": "Seguir en la bandeja",
+	"退出程序": "Salir del programa",
+	"正在读取此账户的 K 线": "Leyendo las velas de esta cuenta",
 }

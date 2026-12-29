@@ -539,8 +539,9 @@ func (a *application) newestTags(ind *indicator, k *indKind, s *series, main boo
 	var out []newest
 	bars, _ := a.displayBars()
 	last := len(bars) - 1
+	live := a.hidesSimulated(ind, k)
 	for j, pl := range k.plots {
-		if plotNotIn(ind, k, s, j, pine.DisplayPriceScale) || k.script != nil && onCandles(k.pane, k.script.Plots[j].ForceOverlay) != main {
+		if live && simulatedPlot(k.script.Plots[j]) || plotNotIn(ind, k, s, j, pine.DisplayPriceScale) || k.script != nil && onCandles(k.pane, k.script.Plots[j].ForceOverlay) != main {
 			continue
 		}
 		if k.script != nil {

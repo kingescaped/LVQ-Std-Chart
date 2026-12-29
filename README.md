@@ -6,11 +6,11 @@
 
 **The Best Open-Source Native TradingView Alternative for Desktop Charting (Windows, macOS &amp; Linux)**
 
-**English** · [简体中文](README.zh-CN.md) · [Download Latest](https://github.com/kingescaped/LVQ-Std-Chart/releases/latest) · [Changelog](CHANGELOG.md)
+**English** · [简体中文](README.zh-CN.md) · [Download Latest](https://github.com/kingescaped/LVQ-Studio-Chart/releases/latest) · [Changelog](CHANGELOG.md)
 
-[![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-23272e?style=flat-square&logo=windows&logoColor=white)](https://github.com/kingescaped/LVQ-Std-Chart/releases/latest)
-[![macOS 13+ Apple Silicon and Intel](https://img.shields.io/badge/macOS-13%2B%20Apple%20Silicon%20%7C%20Intel-23272e?style=flat-square&logo=apple&logoColor=white)](https://github.com/kingescaped/LVQ-Std-Chart/releases/latest)
-[![Linux x64](https://img.shields.io/badge/Linux-x64-23272e?style=flat-square&logo=linux&logoColor=white)](https://github.com/kingescaped/LVQ-Std-Chart/releases/latest)
+[![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-23272e?style=flat-square&logo=windows&logoColor=white)](https://github.com/kingescaped/LVQ-Studio-Chart/releases/latest)
+[![macOS 13+ Apple Silicon and Intel](https://img.shields.io/badge/macOS-13%2B%20Apple%20Silicon%20%7C%20Intel-23272e?style=flat-square&logo=apple&logoColor=white)](https://github.com/kingescaped/LVQ-Studio-Chart/releases/latest)
+[![Linux x64](https://img.shields.io/badge/Linux-x64-23272e?style=flat-square&logo=linux&logoColor=white)](https://github.com/kingescaped/LVQ-Studio-Chart/releases/latest)
 [![Go 1.27](https://img.shields.io/badge/Go-1.27-23272e?style=flat-square&logo=go&logoColor=white)](https://go.dev/)
 [![UI MyGo](https://img.shields.io/badge/UI-MyGo-15624a?style=flat-square)](https://github.com/egoist/mygo)
 [![License MIT](https://img.shields.io/badge/license-MIT-15624a?style=flat-square)](LICENSE)
@@ -201,11 +201,11 @@ The exchange validates tick size, quantity precision, minimum notional, permissi
 
 ## Download & Quick Start
 
-Download `v0.20.11` from [GitHub Releases](https://github.com/kingescaped/LVQ-Std-Chart/releases/latest):
+Download `v0.20.11` from [GitHub Releases](https://github.com/kingescaped/LVQ-Studio-Chart/releases/latest):
 
 - **macOS 13+**: Download `LVQ-Std-Chart-v0.20.11-macos-arm64.dmg` (Apple Silicon) or `LVQ-Std-Chart-v0.20.11-macos-amd64.dmg` (Intel) and drag `LVQ Std Chart.app` into **Applications** before opening.
 - **Windows 10 / 11 (x64)**: Download `LVQ-Std-Chart-v0.20.11-windows-x64.zip`, extract to a user-writable folder (avoid `Program Files` so in-app updates can replace the binary), and launch `LVQ Std Chart.exe`.
-- **Linux (x64, GTK 4.14+)**: Install `LVQ-Std-Chart-v0.20.11-linux-amd64.deb` (Debian 13+, Ubuntu 24.04+) or `LVQ-Std-Chart-v0.20.11-linux-amd64.rpm` (Fedora, openSUSE), which pull in GTK and add the `lvq-std-chart` command; on Arch Linux, download `PKGBUILD` and run `makepkg -si`; or install for your user in `~/.local`, where in-app updates work, with `curl -fsSL https://github.com/kingescaped/LVQ-Std-Chart/releases/latest/download/install.sh | sh`. Packages from deb, rpm or the PKGBUILD update with the next package, not in the app.
+- **Linux (x64, GTK 4.14+)**: Install `LVQ-Std-Chart-v0.20.11-linux-amd64.deb` (Debian 13+, Ubuntu 24.04+) or `LVQ-Std-Chart-v0.20.11-linux-amd64.rpm` (Fedora, openSUSE), which pull in GTK and add the `lvq-std-chart` command; on Arch Linux, download `PKGBUILD` and run `makepkg -si`; or install for your user in `~/.local`, where in-app updates work, with `curl -fsSL https://github.com/kingescaped/LVQ-Studio-Chart/releases/latest/download/install.sh | sh`. Packages from deb, rpm or the PKGBUILD update with the next package, not in the app.
 - **Language & self-updates**: Follows OS locale automatically (English or Simplified Chinese; switchable under **Settings › Appearance › Language**, which also has Spanish in beta: what is not translated yet shows in English). Checks GitHub on startup and every 12 hours, applying Ed25519-verified binary delta patches via **Settings › About**.
 
 ### MetaTrader 5
@@ -214,7 +214,7 @@ LVQ Std Chart reads your broker's markets from the MT5 terminal on the same Wind
 
 1. Open MT5, log in (a demo account works) and keep it open.
 2. Install [Python 3.12](https://www.python.org/downloads/) (64-bit), then run `pip install MetaTrader5 aiohttp tzdata`.
-3. Download [`mt5_bridge.py`](https://raw.githubusercontent.com/kingescaped/LVQ-Std-Chart/main/tools/mt5_bridge/mt5_bridge.py) and run `python mt5_bridge.py`. Keep its window open.
+3. Download [`mt5_bridge.py`](https://raw.githubusercontent.com/kingescaped/LVQ-Studio-Chart/main/tools/mt5_bridge/mt5_bridge.py) and run `python mt5_bridge.py`. Keep its window open.
 4. In LVQ Std Chart, press `Ctrl+K`, set **Exchange** to **MT5**, and pick a market.
 
 If candles are hours off from MT5's, set the broker's server time with `--server-tz`; see the [bridge's guide](tools/mt5_bridge/README.md).
@@ -224,8 +224,8 @@ If candles are hours off from MT5's, set the broker's server time with `--server
 Requires [Go](https://go.dev/dl/) (Go downloads toolchain 1.27.3 automatically if needed):
 
 ```sh
-git clone https://github.com/kingescaped/LVQ-Std-Chart
-cd LVQ-Std-Chart/work
+git clone https://github.com/kingescaped/LVQ-Studio-Chart
+cd LVQ-Studio-Chart/work
 go test ./...
 
 # Windows (x64)
@@ -317,7 +317,7 @@ Place `.pine` files in `%APPDATA%\LVQ Std Chart\indicators` (Windows), `~/Librar
 
 LVQ Std Chart is an MIT-licensed personal project without commercial code-signing certificates. On macOS, drag `LVQ Std Chart.app` into **Applications**, open **System Settings › Privacy & Security**, and click **Open Anyway** (or run `xattr -dr com.apple.quarantine /Applications/LVQ Std Chart.app`). On Windows, click **More info** then **Run anyway**.
 
-If Windows Defender reports `LVQ Std Chart.exe` as a trojan such as `Wacatac.B!ml`: the `!ml` ending means a machine-learning model made the call, and new unsigned programs are prone to false alarms. Check the file before allowing it. Run `Get-FileHash 'LVQ Std Chart.exe'` in PowerShell and compare the result with the SHA-256 shown beside that version's `LVQ Std Chart.exe` on the [Releases](https://github.com/kingescaped/LVQ-Std-Chart/releases) page. If they differ, do not run it: delete it and download it again from Releases. If they match and it is still blocked, open an issue with the version and your Defender definitions' version.
+If Windows Defender reports `LVQ Std Chart.exe` as a trojan such as `Wacatac.B!ml`: the `!ml` ending means a machine-learning model made the call, and new unsigned programs are prone to false alarms. Check the file before allowing it. Run `Get-FileHash 'LVQ Std Chart.exe'` in PowerShell and compare the result with the SHA-256 shown beside that version's `LVQ Std Chart.exe` on the [Releases](https://github.com/kingescaped/LVQ-Studio-Chart/releases) page. If they differ, do not run it: delete it and download it again from Releases. If they match and it is still blocked, open an issue with the version and your Defender definitions' version.
 
 </details>
 

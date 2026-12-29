@@ -45,6 +45,7 @@ func drainPosts(t *testing.T, posts chan func(), done func() bool) {
 		select {
 		case fn := <-posts:
 			fn()
+		case <-time.After(10 * time.Millisecond): // done may wait for what posts nothing
 		case <-deadline:
 			t.Fatal("timed out")
 		}

@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -209,5 +210,67 @@ func TestExnessCredentialsInVault(t *testing.T) {
 	got, err := LoadConfigs(file, vault)
 	if err != nil || len(got) != 1 || got[0] != cfg {
 		t.Fatalf("loaded %+v, %v", got, err)
+	}
+}
+
+// What a lot is and how its orders are written come from the instrument's
+// conditions: a cent account's lot moves by hundredths, sizes are cut down
+// to the step, prices to the digits.
+func TestExnessRules(t *testing.T) {
+	srv, c := exnessClient(t)
+	route := "GET /v1/configuration/accounts/123456/instruments/XAUUSD/conditions"
+	conditions := map[string]any{"contract_size": "100", "volume_min": "0.01", "volume_max": "200", "volume_step": "0.01", "point_digits": 3, "quote_currency": "USD"}
+	srv.Routes[route] = exnesstest.JSON(200, conditions)
+	r, err := c.ExnessRules(context.Background(), "XAUUSD")
+	if err != nil || r != (ExnessRules{ContractSize: 100, VolumeMin: 0.01, VolumeMax: 200, VolumeStep: 0.01, PointDigits: 3, Quote: "USD"}) {
+		t.Fatalf("rules %+v, %v", r, err)
+	}
+	for _, v := range []struct {
+		lots float64
+		want string
+	}{{0.0099, ""}, {0.01, "0.01"}, {0.0299999, "0.02"}, {0.1 + 0.2, "0.30"}, {0.07, "0.07"}, {1.239, "1.23"}, {900, "200.00"}, {0, ""}, {-1, ""}} {
+		if got := r.Volume(v.lots); got != v.want {
+			t.Errorf("%v lots: %q, want %q", v.lots, got, v.want)
+		}
+	}
+	if got := r.Price(3100.12345); got != "3100.123" {
+		t.Errorf("price %q", got)
+	}
+	cent := r
+	cent.ContractSize = 1
+	for _, v := range []struct {
+		rules   ExnessRules
+		account string
+		units   float64
+		ok      bool
+	}{{r, "USD", 100, true}, {cent, "USC", 100, true}, {r, "EUR", 0, false}} {
+		if units, ok := v.rules.LotUnits(v.account); units != v.units || ok != v.ok {
+			t.Errorf("a lot in %s: %v, %v", v.account, units, ok)
+		}
+	}
+	delete(conditions, "contract_size")
+	if _, err := c.ExnessRules(context.Background(), "XAUUSD"); err == nil || !strings.Contains(err.Error(), "XAUUSD") {
+		t.Fatalf("conditions without a contract size: %v", err)
+	}
+}
+
+// The account in one go is what its parts are when asked one by one, and
+// says which position each protective order belongs to.
+func TestExnessState(t *testing.T) {
+	srv, c := exnessClient(t)
+	ctx := context.Background()
+	got, err := c.ExnessState(ctx)
+	if err != nil || len(srv.Requests()) != 2 {
+		t.Fatalf("%d requests, %v", len(srv.Requests()), err)
+	}
+	balances, _ := c.Balances(ctx)
+	positions, _ := c.Positions(ctx, "")
+	orders, _ := c.Orders(ctx, "", false)
+	leverages, _ := c.AccountLeverages(ctx, "")
+	if want := (ExnessState{balances, positions, orders, leverages}); !reflect.DeepEqual(got, want) {
+		t.Fatalf("state %+v\nwant %+v", got, want)
+	}
+	if got.Orders[1].PositionID != "2001" {
+		t.Fatalf("sltp order %+v", got.Orders[1])
 	}
 }

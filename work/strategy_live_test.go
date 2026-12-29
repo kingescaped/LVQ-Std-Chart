@@ -787,15 +787,22 @@ func TestAutoDialogStrategyPicker(t *testing.T) {
 	}
 }
 
-// The live toolbar shows the auto button and its state.
+// The live toolbar has the auto button, and is put away while a strategy
+// trades on its account.
 func TestRealBarAutoButton(t *testing.T) {
 	a, _ := armedAuto(t)
 	tt := newTester(a, true)
 	tt.Frame()
-	if !tt.HasText("自动 0") {
+	if tt.HasText("买入") || tt.HasText("自动 0") {
+		t.Fatalf("the live bar shows while a strategy trades: %v", tt.Texts())
+	}
+	a.stopRun(a.autoState())
+	a.publishUI()
+	tt.Frame()
+	if !tt.HasText("策略自动") {
 		t.Fatalf("no auto button on live bar: %v", tt.Texts())
 	}
-	click(t, tt, "自动 0")
+	click(t, tt, "策略自动")
 	if !a.autoState().Dialog {
 		t.Fatal("toolbar auto button did not open settings")
 	}

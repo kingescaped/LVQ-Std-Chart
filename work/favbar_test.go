@@ -378,3 +378,22 @@ func absDiff(a, b uint8) int {
 	}
 	return int(b - a)
 }
+
+// The bar shows once the chart's first bars arrive, with no resize between:
+// at start the window is laid out while they still load.
+func TestFavBarShowsWhenBarsArrive(t *testing.T) {
+	a := testApp()
+	bars := a.bars
+	a.bars, a.loading = nil, true
+	tt := newTester(a, true)
+	if _, ok := tt.Find("拖动常用工具栏"); ok {
+		t.Fatal("the bar floats over a chart with no bars")
+	}
+	a.bars, a.loading = bars, false
+	a.publishUI()
+	tt.Frame()
+	tt.Frame()
+	if _, ok := tt.Find("拖动常用工具栏"); !ok {
+		t.Fatal("the bars came and the bar did not")
+	}
+}

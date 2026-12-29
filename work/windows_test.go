@@ -14,9 +14,12 @@ type testWindow struct {
 	o      osWindowOptions
 	title  string
 	closed bool
+	hidden bool
 }
 
 func (w *testWindow) Focus()            { w.o.focused() }
+func (w *testWindow) Show()             { w.hidden = false }
+func (w *testWindow) Hide()             { w.hidden = true }
 func (w *testWindow) SetTitle(t string) { w.title = t }
 func (w *testWindow) Destroy() {
 	if !w.closed {

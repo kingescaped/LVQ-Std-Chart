@@ -85,15 +85,20 @@ func TestReportTradeIsRinged(t *testing.T) {
 	a, ind := strategyApp(t, reversingScript)
 	tt := newTester(a, true)
 	defer tt.Close()
+	newest := func() pine.StrategyTrade {
+		trades := a.activeStrategyResult().res.Trades
+		return trades[len(trades)-1]
+	}
+	newestRow := func() string { return lang.F("跳转到第 %d 笔交易", newest().ID) }
 	pick := func() pine.StrategyTrade {
 		t.Helper()
 		a.openStrategyTester(0)
 		tt.Frame()
-		click(t, tt, "跳转到第 1 笔交易")
+		click(t, tt, newestRow())
 		if a.stratOpen {
 			t.Fatal("the report covers the trade picked")
 		}
-		return a.activeStrategyResult().res.Trades[0]
+		return newest()
 	}
 	ink := func(tr pine.StrategyTrade) int {
 		tt.MoveTo(testPoint(1319, 819))
@@ -131,11 +136,11 @@ func TestReportTradeIsRinged(t *testing.T) {
 	a.openStrategyTester(0)
 	tt.Frame()
 	shot(t, tt, "strategy-trade-row")
-	click(t, tt, "跳转到第 1 笔交易")
+	click(t, tt, newestRow())
 	if a.stratPick != nil || !a.stratOpen {
 		t.Fatal("clicking the trade again did not clear it in place")
 	}
-	click(t, tt, "跳转到第 1 笔交易")
+	click(t, tt, newestRow())
 	a.openStrategyTester(0)
 	tt.Frame()
 	click(t, tt, "关闭")

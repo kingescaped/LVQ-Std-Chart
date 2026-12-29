@@ -146,7 +146,7 @@ func TestPartialHistoryIsUsable(t *testing.T) {
 	a.compareFeed = func(string) market.Feed { return stillFeed{bars: bars, err: failure} }
 	a.addCompare("ETHUSDT")
 	defer a.stopCompares()
-	f := a.startSecurityFeed("ETHUSDT 1h", "ETHUSDT", "1h")
+	f := a.startSecurityFeed("ETHUSDT 1h", "ETHUSDT", "1h", a.compareBarFeed("ETHUSDT"))
 	defer f.stop()
 	drainPosts(t, posts, func() bool { return !f.loading && !a.compares[0].Loading })
 	if cs := a.compares[0]; len(cs.Bars) != len(bars) || cs.Err != "" || cs.AtStart {

@@ -176,7 +176,7 @@ func inputFn(kind string) *bfn {
 		case "fixed", "fixedNum":
 			switch {
 			case k == "fixed" && def.k == kStr:
-				c.s.fixed = append(c.s.fixed, fixedInput{in: in, at: len(c.s.Inputs), text: def.s})
+				c.s.fixed = append(c.s.fixed, fixedInput{in: in, at: len(c.s.Inputs), live: !def.konst, text: def.s})
 			case k == "fixedNum" && def.k == kFloat:
 				c.s.fixed = append(c.s.fixed, fixedInput{in: in, at: len(c.s.Inputs), text: func(m *Machine) string {
 					v := def.f(m)
@@ -285,7 +285,7 @@ func inputFn(kind string) *bfn {
 		}
 		j := c.addInput(in)
 		v := numX(func(m *Machine) float64 { return m.inputs[j] })
-		v.simple = true
+		v.simple, v.inputNum = true, j+1
 		return v, nil
 	}}
 }

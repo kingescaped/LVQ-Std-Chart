@@ -46,6 +46,7 @@ type cx struct {
 	source      string // which bar value a series is, for input.source
 	hasInputSrc bool
 	inputSrc    int // input slot of an input.source
+	inputNum    int // 1 + the input slot of a number typed in as it is, 0 for others
 	id          int // a plot's or level's index
 	ref             // what a kFloat refers to
 }
@@ -105,6 +106,7 @@ type variable struct {
 	konst       *cx
 	hasInputSrc bool
 	inputSrc    int
+	inputNum    int  // as cx has it, of a global never assigned again
 	init        expr // immutable top-level expression, for request.security
 }
 
@@ -555,6 +557,9 @@ func (c *compiler) decl(st *declS, sc *scope) (func(*Machine), error) {
 	slot := c.newLocal(st.mode != "")
 	vr := &variable{k: kFloat, slot: slot, simple: v.simple && st.mode == "", ref: v.ref, tok: st.t, konst: konst,
 		hasInputSrc: v.hasInputSrc && st.mode == "", inputSrc: v.inputSrc, init: initExpr}
+	if initExpr != nil {
+		vr.inputNum = v.inputNum
+	}
 	sc.vars[st.name] = vr
 	if st.mode != "" || vr.arr {
 		c.held = append(c.held, vr)
@@ -1173,7 +1178,7 @@ func (c *compiler) name(t token, sc *scope) (cx, error) {
 			return cx{k: v.k, id: v.slot}, nil
 		}
 		slot := v.slot
-		return cx{k: kFloat, simple: v.simple, ref: v.ref, f: func(m *Machine) float64 { return m.regs[slot] }, histSlot: slot + 1, hist: bufHist(slot)}, nil
+		return cx{k: kFloat, simple: v.simple, inputNum: v.inputNum, ref: v.ref, f: func(m *Machine) float64 { return m.regs[slot] }, histSlot: slot + 1, hist: bufHist(slot)}, nil
 	}
 	if v, ok, err := c.outerName(t); ok {
 		return v, err

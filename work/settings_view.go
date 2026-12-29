@@ -1,7 +1,6 @@
 package main
 
 import (
-	"cmp"
 	"maps"
 	"math"
 	"slices"
@@ -30,6 +29,7 @@ var (
 	syncIcon    = svg("<path d='M13 6.5A5 5 0 0 0 3.6 5M3 9.5A5 5 0 0 0 12.4 11'/><path d='M3.5 2.5V5H6M12.5 13.5V11H10'/>")
 	aboutIcon   = svg("<circle cx='8' cy='8' r='6'/><path d='M8 7.3v3.9'/><circle cx='8' cy='5.1' r='.5' fill='currentColor'/>")
 	networkIcon = svg("<circle cx='8' cy='8' r='6'/><path d='M2 8h12M8 2c2 1.8 2.8 3.8 2.8 6S10 12.2 8 14c-2-1.8-2.8-3.8-2.8-6S6 3.8 8 2z'/>")
+	mobileIcon  = svg("<rect x='4.5' y='1.5' width='7' height='13' rx='1.5'/><path d='M7.2 12.4h1.6'/>")
 	tradeIcon   = svg("<path d='M2.5 12.5 6 8.5l2.8 2.2L13.5 4.5'/><path d='M10.5 4.5h3v3'/><path d='M2.5 14.5h11'/>")
 )
 
@@ -51,6 +51,7 @@ var settingsPages = []struct {
 	{"本地接口", apiIcon, (*application).apiPage, nil},
 	{"同步", syncIcon, (*application).syncPage, nil},
 	{"交易", tradeIcon, (*application).tradePage, nil},
+	{"手机", mobileIcon, (*application).phonePage, nil},
 	{"快捷键", keysIcon, (*application).keysPage, func(a *application) { a.set.Keys = nil }},
 	{"关于", aboutIcon, (*application).aboutPage, nil},
 }
@@ -82,6 +83,8 @@ func (a *application) openSettings() {
 	a.confirmClose, a.confirmStop, a.confirmCancel = !c.SkipClose, !c.SkipStop, !c.SkipCancel
 	a.signalHookBefore, a.signalWebhookBefore, a.signalMessageBefore = a.set.AutoTrade.SignalHook, a.set.AutoTrade.SignalWebhook, a.set.AutoTrade.SignalMessage
 	a.langBefore = a.lang.chosen()
+	a.closeQuitsBefore = a.set.CloseQuits
+	a.phoneBefore = a.set.Phone
 	a.keysBefore = maps.Clone(a.set.Keys)
 }
 
@@ -168,12 +171,17 @@ func (a *application) closeSettings(keep bool) {
 		if a.lang.chosen() != a.langBefore {
 			a.lang.choose(a.langBefore)
 		}
+		a.set.CloseQuits = a.closeQuitsBefore
+		told := a.set.Phone.Accounts
+		a.set.Phone = a.phoneBefore
+		a.set.Phone.Accounts = told
+		a.stopPairing()
 		a.set.Keys = a.keysBefore
 	}
 }
 
-// language is the language OpenBar shows, as the user chose it: "" follows
-// the system's, else "zh-Hans", "en" or "es". The app's is MyGo's, which keeps
+// language is the language OpenBar shows, as the user chose it: "vi",
+// "zh-Hans", "en" or "es". The app's is MyGo's, which keeps
 // the choice for the next launches; ownLanguage stands in for it in tests.
 type language struct {
 	chosen func() string
@@ -181,15 +189,22 @@ type language struct {
 }
 
 func ownLanguage() language {
-	var tag string
 	return language{
-		chosen: func() string { return tag },
-		choose: func(t string) { tag = t; lang.Set(cmp.Or(t, "zh-Hans")) },
+		chosen: func() string {
+			if lang.Chinese() {
+				return "zh-Hans"
+			}
+			return lang.Shown()
+		},
+		choose: lang.Set,
 	}
 }
 
+// defaultLanguage is shown until the user chooses one.
+const defaultLanguage = "vi"
+
 // languages are those OpenBar speaks, each named in itself.
-var languages = []option{{"", "跟随系统"}, {"zh-Hans", "简体中文"}, {"en", "English"}, {"es", "Español (beta)"}}
+var languages = []option{{defaultLanguage, "Tiếng Việt"}, {"zh-Hans", "简体中文"}, {"en", "English"}, {"es", "Español (beta)"}}
 
 // gearButton opens the settings.
 func (a *application) gearButton(t *ui.Theme, k palette) {
@@ -386,6 +401,15 @@ func (a *application) lookPage(t *ui.Theme, k palette) {
 		a.dropdown("自选列表", watchPlaces, st.Watchlist, func(v string) { st.Watchlist = v }).
 			Tooltip(lang.T("搜索框和自选列表放在哪里；顶栏右边的按钮也能换，放在下方时拖它的上沿调高度"))
 	})
+	if a.trayed {
+		row("关闭窗口时", func() {
+			way := closeToTray
+			if a.set.CloseQuits {
+				way = closeQuits
+			}
+			a.dropdown("关闭窗口时", closeWays, way, func(v string) { a.set.CloseQuits = v == closeQuits })
+		})
+	}
 }
 
 // candlesPage is how the bars are drawn: their type, their colors, and what

@@ -47,7 +47,7 @@ const (
 	mygoCLIVersion   = "v1.0.0-beta.15"
 	winresVersion    = "v0.3.3"
 	defaultKeyRel    = "Library/Application Support/mygo/update-keys/Candle/mygo-update.key"
-	defaultRepo      = "kingescaped/LVQ-Std-Chart"
+	defaultRepo      = "kingescaped/LVQ-Studio-Chart"
 	defaultPlatforms = "darwin/arm64,darwin/amd64,windows/amd64,linux/amd64"
 )
 

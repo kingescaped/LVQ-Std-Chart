@@ -17,8 +17,10 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"candle/exness"
 	"candle/lang"
 	"candle/market"
+	"candle/pine"
 )
 
 // The stream's state, for the toolbar.
@@ -147,6 +149,7 @@ type application struct {
 	exnessList    []market.Instrument
 	exnessByID    map[string]int
 	exnessLoading bool
+	exnessCreds   exness.Credentials  // what the EXNESS: markets are read with
 	exnessGen     int                 // grows as the account changes; a load from before it is dropped
 	bqList        []market.Instrument // biquote's markets, quoted in the last week
 	bqByID        map[string]int      // where in bqList each ID is
@@ -233,8 +236,15 @@ type application struct {
 	stratOpen  bool
 	stratMenu  bool
 	stratID    int64
+	stratSides map[int64]string // "live" or "backtest" picked for a strategy, see liveShown
+	liveCache  struct {
+		key liveCacheKey
+		res *pine.StrategyResult
+	}
 	stratRange strategyRangeState // backtest date range and its cached result
 	stratPick  *strategyPick      // the trade picked in the report
+	stratSort  sortBy             // how the report's trades are sorted; none is newest first
+	stratLegs  []strategyGroupKey // the report's groups of trades that are open
 	scr        screenerState
 	mkt        mktState
 	ob         orderBookState
@@ -277,6 +287,7 @@ type application struct {
 	beforeAPI        bool
 	beforeAPIPort    int
 	aiScriptsBefore  bool
+	phoneBefore      phoneSettings // the phone's as the settings opened, for 取消
 	apiPortInput     string
 	klineCacheInput  string
 	keysBefore       keyBinds
@@ -289,6 +300,7 @@ type application struct {
 	signalWebhookBefore, signalMessageBefore                                      string
 	proxyBefore                                                                   proxySettings
 	proxyTest                                                                     proxyTest
+	trayed, closeQuitsBefore                                                      bool
 	langBefore                                                                    string
 	lang                                                                          language
 	page                                                                          int
@@ -330,7 +342,8 @@ type application struct {
 	indAlertSeries  map[int64][]*series
 	listAlerts      map[int64]*listAlert
 	alertID         int64
-	webhookHTTP     *http.Client // posts the alerts' webhooks
+	webhookHTTP     *http.Client // posts the alerts' webhooks, and what goes to the phone
+	phone           phoneState
 
 	// Per-symbol chart notes / trade journal: see notes.go.
 	notesOpen  bool
@@ -433,6 +446,7 @@ func newApplication(set settings, file string, bin market.Binance, post func(fun
 		alertBars:      map[int64]alertBar{},
 		indAlertSeries: map[int64][]*series{},
 		webhookHTTP:    &http.Client{Timeout: 15 * time.Second},
+		phone:          newPhoneState(),
 		scripts:        newScriptFetcher(),
 		news:           newsState{HTTP: bin.HTTP, URL: yahooNewsURL},
 		cal:            calendarState{HTTP: bin.HTTP, URL: calendarURL},
@@ -644,6 +658,8 @@ func (a *application) shutdown() {
 	a.stopGEX()
 	a.stopLocalAPI()
 	a.stopTrading()
+	a.stopPairing()
+	a.stopListening()
 	a.shutdownRealTrading()
 }
 
@@ -743,6 +759,9 @@ func (a *application) current() (s settings) {
 		s.AShareSource = a.ashareBefore
 		s.AIScripts = a.aiScriptsBefore
 		s.Proxy = a.proxyBefore
+		told := s.Phone.Accounts
+		s.Phone = a.phoneBefore
+		s.Phone.Accounts = told
 	}
 	if i := slices.Index(a.windows, a.front) - 1; a.indEditing && i >= 0 {
 		s.Windows = slices.Clone(s.Windows)
@@ -798,7 +817,7 @@ func (a *application) open(sym, iv string) {
 		replay = a.carriedReplay(iv)
 	}
 	a.symbol, a.interval = sym, iv
-	a.bars, a.loading, a.older, a.atStart, a.err, a.stream, a.drag = nil, true, false, false, "", connecting, dragNone
+	a.bars, a.loading, a.older, a.atStart, a.err, a.stream, a.streamErr, a.drag = nil, true, false, false, "", connecting, "", dragNone
 	a.replay, a.ruler, a.glide = replay, ruler{}, glide{}
 	// Held, the axis is fixed with no range yet: the first frame with bars gives it.
 	a.scale = prices{manual: a.set.Chart.HoldScale}
@@ -946,7 +965,7 @@ func (a *application) feed(ctx context.Context, f *sharedFeed, feed market.Feed,
 	initialBars, initialErr := bars, err
 	a.postStream(sym, nil, func() {
 		if previewed && initialErr != nil && len(initialBars) == 0 {
-			a.each(f, func() { a.stream = reconnecting })
+			a.each(f, func() { a.stream, a.streamErr = reconnecting, streamReason(initialErr) })
 			return
 		}
 		if initialErr != nil && len(initialBars) == 0 && a.feeds[f.key] == f {
@@ -1001,13 +1020,13 @@ func (a *application) feed(ctx context.Context, f *sharedFeed, feed market.Feed,
 	pause := time.Second
 	for {
 		heard := false
-		feed.Stream(ctx, sym, iv, func(bar market.Bar, closed bool, _ int64) {
+		streamErr := feed.Stream(ctx, sym, iv, func(bar market.Bar, closed bool, _ int64) {
 			heard = true
 			a.postStream(sym, nil, func() {
 				a.receiveBars(f, []market.Bar{bar}, false)
 				var liveBars []market.Bar
 				a.each(f, func() {
-					a.stream = live
+					a.stream, a.streamErr = live, ""
 					if a.trades() {
 						a.strategySignalHook()
 					}
@@ -1034,7 +1053,7 @@ func (a *application) feed(ctx context.Context, f *sharedFeed, feed market.Feed,
 			pause = time.Second
 		}
 		a.postStream(sym, nil, func() {
-			a.each(f, func() { a.stream = reconnecting })
+			a.each(f, func() { a.stream, a.streamErr = reconnecting, streamReason(streamErr) })
 		})
 		select {
 		case <-ctx.Done():
@@ -2600,6 +2619,14 @@ func errText(err error) string {
 		}
 	}
 	return err.Error()
+}
+
+// streamReason is why a stream ended, as the status tells it.
+func streamReason(err error) string {
+	if err == nil {
+		return ""
+	}
+	return shorten(errText(err), 240)
 }
 
 func shorten(s string, n int) string {

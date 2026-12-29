@@ -313,7 +313,7 @@ func TestAlertLineMenu(t *testing.T) {
 // The form's widest row stays inside the dialog in every language.
 func TestAlertFormFits(t *testing.T) {
 	t.Cleanup(func() { lang.Set("") })
-	for _, tag := range []string{"zh-CN", "en", "es"} {
+	for _, tag := range []string{"zh-CN", "en", "es", "vi"} {
 		lang.Set(tag)
 		a := testApp()
 		tt := newTester(a, true)

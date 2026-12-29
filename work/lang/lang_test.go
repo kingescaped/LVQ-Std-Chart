@@ -93,17 +93,20 @@ func TestEnglishForEveryText(t *testing.T) {
 	}
 }
 
-// Spanish has words of OpenBar's only, taking the same arguments. -v lists
-// those it lacks.
-func TestSpanish(t *testing.T) {
-	verbs := regexp.MustCompile(`%[-+# 0]*[0-9.*]*[a-zA-Z%]`)
-	for s, w := range es {
+// Spanish and Vietnamese have words of OpenBar's only, taking the same
+// arguments. -v lists those they lack.
+func TestSpanish(t *testing.T)    { testWords(t, es) }
+func TestVietnamese(t *testing.T) { testWords(t, vi) }
+
+func testWords(t *testing.T, words map[string]string) {
+	verbs := regexp.MustCompile(`%[-+#0]*[0-9.*]*[a-zA-Z%]`)
+	for s, w := range words {
 		if e, ok := en[s]; !ok || !slices.Equal(sortedVerbs(verbs, e), sortedVerbs(verbs, w)) {
-			t.Errorf("%q: %q in Spanish, %q in English", s, w, e)
+			t.Errorf("%q: %q, but %q in English", s, w, e)
 		}
 	}
 	for _, s := range slices.Sorted(maps.Keys(en)) {
-		if _, ok := es[s]; !ok && !t.Failed() {
+		if _, ok := words[s]; !ok && !t.Failed() {
 			t.Logf("missing: %q: %q", s, en[s])
 		}
 	}
@@ -132,7 +135,7 @@ func TestSet(t *testing.T) {
 	for _, c := range []struct {
 		tag  string
 		want string
-	}{{"zh-Hans", "zh"}, {"zh-Hant", "zh"}, {"en", "en"}, {"", "zh"}, {"es", "es"}, {"es-MX", "es"}, {"de", "en"}} {
+	}{{"zh-Hans", "zh"}, {"zh-Hant", "zh"}, {"en", "en"}, {"", "zh"}, {"es", "es"}, {"es-MX", "es"}, {"vi", "vi"}, {"vi-VN", "vi"}, {"de", "en"}} {
 		Set(c.tag)
 		if Shown() != c.want {
 			t.Errorf("Set(%q) shows %s, want %s", c.tag, Shown(), c.want)

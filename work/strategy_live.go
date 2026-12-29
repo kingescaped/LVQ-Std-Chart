@@ -99,6 +99,7 @@ type autoTradeRuntime struct {
 	ClosingSide   int       // accepted close must disappear from refreshed positions before another order
 	ClosingAt     time.Time // when the close was accepted; the guard expires after autoCloseGuardTimeout
 	ClosingOrders []trading.Order
+	follow        *followRuntime // a run that follows the strategy's position (Exness)
 	OpeningSide   int
 	OpeningAmount float64   // observed position must include the accepted entry before another order
 	QueueUntil    time.Time // the queue is dropped unsent after this
@@ -162,12 +163,20 @@ func (a *application) armAutoTrade() {
 		at.Error = lang.T("请先选择策略，并打开真实交易工具栏")
 		return
 	}
-	runCfg, err := a.runCfg(at)
+	// The account in use now, which the dialog names: never the one this
+	// strategy ran on last, which may be the real one behind a demo.
+	account, err := a.autoStartAccount()
 	if err != nil {
 		at.Error = err.Error()
 		return
 	}
-	account := runCfg.Account
+	next := *at
+	next.AccountID = trading.ProfileID(account)
+	runCfg, err := a.runCfg(&next)
+	if err != nil {
+		at.Error = err.Error()
+		return
+	}
 	// A spot account has no position to close on an exit signal, so the
 	// bridge would only ever buy.
 	if account.Market != trading.Perpetual {
@@ -235,6 +244,8 @@ func (a *application) armAutoTrade() {
 	at.HaltClientID, at.HaltChecking, at.HaltChecked = "", false, time.Time{}
 	at.HaltConfig, at.HaltSymbol = trading.Config{}, ""
 	at.LastMessage = lang.T("已启动")
+	delete(a.stratSides, global.IndID)
+	at.follow = nil
 	at.Seen = map[string]bool{}
 	at.Queue = nil
 	at.ClosingSide, at.ClosingAt = 0, time.Time{}
@@ -376,6 +387,7 @@ func (a *application) pollOneAuto(at *autoTradeRuntime) {
 	if now.Sub(at.PolledAt) > autoPollGap {
 		at.resync = true
 	}
+	watched := !at.resync
 	at.PolledAt = now
 	if !a.realTrade.On {
 		reason := lang.T("真实交易已关闭，自动交易暂停")
@@ -393,6 +405,11 @@ func (a *application) pollOneAuto(at *autoTradeRuntime) {
 	id, err := a.autoIdentityFor(at)
 	if err != nil {
 		at.Error = err.Error()
+		return
+	}
+	if followsPosition(at) {
+		at.resync = false
+		a.pollFollow(at, id, watched)
 		return
 	}
 	// Each run reads its bound chart, including charts on hidden tabs.
@@ -1229,6 +1246,7 @@ func (a *application) autoExit(at *autoTradeRuntime, sig pine.StrategySignal) {
 // notifyRealTrade reports a live order's result, for manual orders and
 // strategy-mirrored ones alike. It never blocks or fails the trade it reports.
 func (a *application) notifyRealTrade(action realAction, message string, err error) {
+	a.phoneOrder(action, message, err)
 	cfg := &a.set.TradeNotify
 	if action.Auto && action.NotifyCustom {
 		cfg = &action.Notify
@@ -1366,20 +1384,26 @@ func (a *application) autoDialog(t *ui.Theme, k palette) {
 						})
 
 						rule()
+						field("账户", func() {
+							ui.Text(modelValue(a, a.autoDialogAccount)).Key("auto-account").Style(mygostyle.FontSize(14), mygostyle.FontWeight(700), mygostyle.MinWidth(0), mygostyle.SingleLine(true))
+						})
+						ui.Text(lang.T("启动后只在这个账户下单。要换账户，请先在真实交易工具栏切换。")).Style(mygostyle.FontSize(11.5), mygostyle.TextColor(t.TextMuted))
+
+						rule()
 						ui.Text(lang.T("下单数量")).Style(mygostyle.FontSize(13), mygostyle.FontWeight(600))
-						tradeRegion(a, func() autoSizeState { return autoSizeState{cfg.SizeMode, cfg.SizePct} }, func() {
+						ownSize := func() bool { return a.autoDialogMode().mode == "strategy" }
+						tradeRegion(a, a.autoDialogMode, func() {
+							size := a.autoDialogMode()
 							field("方式", func() {
-								modes := []tradeOption{{"percent", lang.T("百分比")}, {"fixed", lang.T("固定数量")}}
-								cur := "percent"
-								if cfg.SizeMode == "fixed" {
-									cur = "fixed"
-								}
-								tradeSegments(t, k, "auto-size", modes, cur, false, func(m string) {
+								tradeSegments(t, k, "auto-size", autoSizeModes(trading.Config{Exchange: size.exchange}), size.mode, false, func(m string) {
 									cfg.SizeMode = m
 									a.publishUI()
 								})
 							})
-							if cfg.SizeMode == "percent" {
+							if size.mode == "strategy" {
+								ui.Text(lang.T("每次开仓按账户当时的余额、用策略自己的风险设置计算手数；加仓、止损和平仓都与策略一致。运行时请不要手动平掉它的仓位。")).
+									Style(mygostyle.FontSize(12), mygostyle.TextColor(t.TextMuted))
+							} else if size.mode == "percent" {
 								field("仓位", func() {
 									var opts []tradeOption
 									cur := ""
@@ -1415,21 +1439,26 @@ func (a *application) autoDialog(t *ui.Theme, k palette) {
 							ui.TextInput(atMaxOrdersValue).OnChange(func() { atMaxOrders = atMaxOrdersValue.Peek() }).Key("auto-max").Style(mygostyle.Width(96), mygostyle.Height(32), mygostyle.FontSize(13), mygostyle.FontFeatures("tnum"), mygostyle.Background(k.field)).Label(lang.T("下单上限"))
 						})
 
-						allowShortValue := ui.NewSignal(cfg.AllowShort)
-						ui.Checkbox(allowShortValue, lang.T("跟随空头信号")).OnChange(func() { cfg.AllowShort = allowShortValue.Peek() }).Key("auto-short").Style(mygostyle.NoShrink(true))
+						// The strategy's own size comes with its own direction and stops.
+						ui.Show(modelValue(a, func() bool { return !ownSize() }), func() {
+							ui.Column().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Gap(10)).Children(func() {
+								allowShortValue := ui.NewSignal(cfg.AllowShort)
+								ui.Checkbox(allowShortValue, lang.T("跟随空头信号")).OnChange(func() { cfg.AllowShort = allowShortValue.Peek() }).Key("auto-short").Style(mygostyle.NoShrink(true))
 
-						rule()
-						ui.Text(lang.T("止盈止损")).Style(mygostyle.FontSize(13), mygostyle.FontWeight(600))
-						ui.Text(lang.T("留空则使用策略脚本 strategy.exit 的价格；脚本没给就不设。")).Style(mygostyle.FontSize(12), mygostyle.TextColor(t.TextMuted))
-						ui.Row().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Gap(10), mygostyle.Align(mygostyle.Center)).Children(func() {
-							ui.Text(lang.T("止损价")).Style(mygostyle.FontSize(12.5), mygostyle.TextColor(t.TextMuted), mygostyle.Width(72), mygostyle.NoShrink(true), mygostyle.SingleLine(true))
+								rule()
+								ui.Text(lang.T("止盈止损")).Style(mygostyle.FontSize(13), mygostyle.FontWeight(600))
+								ui.Text(lang.T("留空则使用策略脚本 strategy.exit 的价格；脚本没给就不设。")).Style(mygostyle.FontSize(12), mygostyle.TextColor(t.TextMuted))
+								ui.Row().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Gap(10), mygostyle.Align(mygostyle.Center)).Children(func() {
+									ui.Text(lang.T("止损价")).Style(mygostyle.FontSize(12.5), mygostyle.TextColor(t.TextMuted), mygostyle.Width(72), mygostyle.NoShrink(true), mygostyle.SingleLine(true))
 
-							sLValue := ui.NewSignal(cfg.SL)
-							ui.TextInput(sLValue).OnChange(func() { cfg.SL = sLValue.Peek() }).Placeholder(lang.T("自动")).Key("auto-sl").Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Height(32), mygostyle.FontSize(13), mygostyle.FontFeatures("tnum"), mygostyle.Background(k.field)).Label(lang.T("止损价"))
-							ui.Text(lang.T("止盈价")).Style(mygostyle.FontSize(12.5), mygostyle.TextColor(t.TextMuted), mygostyle.Width(56), mygostyle.NoShrink(true), mygostyle.SingleLine(true))
+									sLValue := ui.NewSignal(cfg.SL)
+									ui.TextInput(sLValue).OnChange(func() { cfg.SL = sLValue.Peek() }).Placeholder(lang.T("自动")).Key("auto-sl").Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Height(32), mygostyle.FontSize(13), mygostyle.FontFeatures("tnum"), mygostyle.Background(k.field)).Label(lang.T("止损价"))
+									ui.Text(lang.T("止盈价")).Style(mygostyle.FontSize(12.5), mygostyle.TextColor(t.TextMuted), mygostyle.Width(56), mygostyle.NoShrink(true), mygostyle.SingleLine(true))
 
-							tPValue := ui.NewSignal(cfg.TP)
-							ui.TextInput(tPValue).OnChange(func() { cfg.TP = tPValue.Peek() }).Placeholder(lang.T("自动")).Key("auto-tp").Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Height(32), mygostyle.FontSize(13), mygostyle.FontFeatures("tnum"), mygostyle.Background(k.field)).Label(lang.T("止盈价"))
+									tPValue := ui.NewSignal(cfg.TP)
+									ui.TextInput(tPValue).OnChange(func() { cfg.TP = tPValue.Peek() }).Placeholder(lang.T("自动")).Key("auto-tp").Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Height(32), mygostyle.FontSize(13), mygostyle.FontFeatures("tnum"), mygostyle.Background(k.field)).Label(lang.T("止盈价"))
+								})
+							})
 						})
 
 						rule()
@@ -1531,8 +1560,35 @@ func (a *application) autoDialog(t *ui.Theme, k palette) {
 }
 
 type autoSizeState struct {
-	mode string
-	pct  float64
+	mode     string
+	pct      float64
+	exchange trading.Exchange
+}
+
+// autoStartAccount is the account the dialog starts a strategy on.
+func (a *application) autoStartAccount() (trading.Config, error) {
+	return a.autoAccountByID(a.autoSettingsFromGlobal().AccountID)
+}
+
+// autoDialogAccount names the account the dialog's strategy trades on, or is
+// going to.
+func (a *application) autoDialogAccount() string {
+	if at := a.autoState(); at.On {
+		return tradingProfileLabel(at.Cfg.Account)
+	}
+	account, err := a.autoStartAccount()
+	if err != nil {
+		return err.Error()
+	}
+	return tradingProfileLabel(account)
+}
+
+// autoDialogMode is how the dialog's next run sizes its entries, on the
+// account it is going to use.
+func (a *application) autoDialogMode() autoSizeState {
+	cfg := &a.set.AutoTrade
+	account, _ := a.autoStartAccount()
+	return autoSizeState{normalizeAutoSettings(autoRunSettings{SizeMode: cfg.SizeMode}, account, false).SizeMode, cfg.SizePct, account.Exchange}
 }
 
 // atMaxOrders is the dialog's input buffer for the session's order cap.

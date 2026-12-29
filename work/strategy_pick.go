@@ -31,6 +31,19 @@ func (a *application) pickStrategyTrade(pick *strategyPick) {
 	a.publishUI()
 }
 
+// pickReportTrade goes to tr on the chart and rings it, or lets go of it when
+// it is ringed already; it reports whether it went there.
+func (a *application) pickReportTrade(ind *indicator, tr pine.StrategyTrade) bool {
+	if a.strategyTradePicked(ind, tr) {
+		a.pickStrategyTrade(nil)
+		return false
+	}
+	a.stratID = ind.ID
+	a.jumpToStrategyBar(max(tr.EntryBar, 0))
+	a.pickStrategyTrade(a.strategyPickOf(ind, tr))
+	return true
+}
+
 func (a *application) strategyTradePicked(ind *indicator, tr pine.StrategyTrade) bool {
 	p := a.stratPick
 	if p == nil || p.ind != ind.ID || p.sym != a.symbol || p.iv != a.interval || !slices.Equal(p.params, ind.Params) {
@@ -51,6 +64,9 @@ func (a *application) drawPickedTrade(cv canvas, ind *indicator, s *series, run 
 	}
 	kind, _ := kindOf(ind.Kind)
 	res, _ := a.strategyReportResult(strategyEntry{ind: ind, kind: kind}, strategyReportRange{result: run})
+	if a.liveShown(ind) {
+		res = a.liveResult(ind)
+	}
 	i := slices.IndexFunc(res.Trades, func(tr pine.StrategyTrade) bool { return a.strategyTradePicked(ind, tr) })
 	if i < 0 {
 		return

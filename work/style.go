@@ -95,6 +95,9 @@ type style struct {
 	// WatchFolded is the column folded away to a strip on its edge, which
 	// opens it again; its width is kept for then.
 	WatchFolded bool `json:",omitempty"`
+	// BotPanel has the column on the right show the chart's strategy in
+	// place of the watchlist.
+	BotPanel bool `json:",omitempty"`
 	// Zoom zooms the whole window, as a browser zooms a page: 0 is 1.
 	Zoom float64
 	// TabWidth is how wide a tab is while the strip has room: 0 is tabWidth.

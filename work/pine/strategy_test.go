@@ -832,3 +832,98 @@ if bar_index == 1
 		}
 	}
 }
+
+// The capital can be typed in: the run, its sizes and its percentages start
+// from that, and from the default when it is not.
+func TestStrategyCapitalInput(t *testing.T) {
+	bars := closes(100, 100, 110, 110)
+	src := `//@version=6
+strategy("Capital", initial_capital = input.float(1000, "Capital", minval = 1), default_qty_type = strategy.fixed)
+risk = input.float(10, "Risk")
+if bar_index == 0
+    strategy.entry("L", strategy.long, qty = strategy.equity * risk / 100 / close)
+if bar_index == 2
+    strategy.close_all()
+plot(strategy.initial_capital)
+`
+	s, m := run(t, src, bars)
+	if s.Inputs[0].Title != "Capital" || s.Inputs[1].Title != "Risk" {
+		t.Fatalf("inputs %+v", s.Inputs)
+	}
+	for _, c := range []struct {
+		inputs    []float64
+		capital   float64
+		qty, gain float64
+	}{{nil, 1000, 1, 1}, {[]float64{50, 20}, 50, 0.1, 2}, {[]float64{4000, 10}, 4000, 4, 1}, {[]float64{0, 10}, 1000, 1, 1}} {
+		m = s.Run(m, bars, c.inputs, 0, Env{}) // the same machine: a new capital starts it again
+		res := m.Strategy
+		if m.Err != nil || res.InitialCapital != c.capital || s.StrategyWith(c.inputs).InitialCapital != c.capital {
+			t.Fatalf("%v: capital %v, %v; want %v (%v)", c.inputs, res.InitialCapital, s.StrategyWith(c.inputs).InitialCapital, c.capital, m.Err)
+		}
+		if len(res.Trades) != 1 || !near(res.Trades[0].Qty, c.qty) || !near(res.NetProfitPct, c.gain) {
+			t.Errorf("%v: %+v, net %v%%; want %v bought for %v%%", c.inputs, res.Trades, res.NetProfitPct, c.qty, c.gain)
+		}
+	}
+}
+
+// The capital typed in can have a name, for the script to size from that
+// when the account has another.
+func TestStrategyCapitalInputNamed(t *testing.T) {
+	src := `//@version=6
+typed = input.float(1000, "Capital", minval = 1)
+strategy("Capital", initial_capital = typed, default_qty_type = strategy.fixed)
+plot(strategy.initial_capital)
+plot(typed)
+`
+	bars := closes(100, 100)
+	s, m := run(t, src, bars)
+	for _, c := range []struct {
+		inputs         []float64
+		env            Env
+		capital, typed float64
+	}{{nil, Env{}, 1000, 1000}, {[]float64{50}, Env{}, 50, 50}, {[]float64{50}, Env{Capital: 700}, 700, 50}} {
+		m = s.Run(m, bars, c.inputs, 0, c.env)
+		if m.Err != nil || m.Strategy.InitialCapital != c.capital || m.Plots[0][1] != c.capital || m.Plots[1][1] != c.typed {
+			t.Errorf("%+v: capital %v (%v)", c, m.Strategy.InitialCapital, m.Err)
+		}
+	}
+	// One assigned again is not what was typed in.
+	s, _ = run(t, strings.Replace(src, "plot(typed)", "typed := 5\nplot(typed)", 1), bars)
+	if got := s.StrategyWith([]float64{50}).InitialCapital; got == 50 {
+		t.Errorf("capital %v of a name assigned again", got)
+	}
+}
+
+// A strategy turning around closes, enters the other way and sets the new
+// stop on one bar: the stop holds from the bar the entry fills on, and the
+// result tells it as the open lot's.
+func TestStrategyStopWhenTurningAround(t *testing.T) {
+	src := `//@version=6
+strategy("Turn", initial_capital = 1000, default_qty_type = strategy.fixed)
+if bar_index == 0
+    strategy.entry("S", strategy.short, qty = 2)
+    strategy.exit("SL", stop = 120)
+if bar_index == 2
+    strategy.close_all()
+    strategy.entry("L", strategy.long, qty = strategy.equity / 100, comment = "turn")
+    strategy.exit("SL", stop = 95)
+`
+	bars := []market.Bar{bar(0, 100, 101, 99, 100), bar(1, 100, 101, 99, 100), bar(2, 100, 101, 99, 100), bar(3, 100, 101, 96, 100)}
+	s, m := run(t, src, bars)
+	lots := m.Strategy.Open
+	if len(lots) != 1 || !near(lots[0].SL, 95) || !math.IsNaN(lots[0].TP) || lots[0].ID != "L" || lots[0].Comment != "turn" || lots[0].Side != 1 || lots[0].Time != bars[3].T || !near(lots[0].Qty, 10) || !near(lots[0].Full, 10) {
+		t.Fatalf("open lots %+v", lots)
+	}
+	bars[3].L = 90
+	m = s.Run(nil, bars, nil, 0, Env{})
+	if n := len(m.Strategy.Trades); n != 2 || !near(m.Strategy.Trades[1].Exit, 95) || len(m.Strategy.Open) != 0 {
+		t.Fatalf("the stop did not hold on the entry's bar: %+v", m.Strategy.Trades)
+	}
+	// Capital in the environment stands for the script's own, also on a
+	// machine that ran with another.
+	bars[3].L = 96
+	m = s.Run(m, bars, nil, 0, Env{Capital: 3000})
+	if lots = m.Strategy.Open; m.Strategy.InitialCapital != 3000 || len(lots) != 1 || !near(lots[0].Qty, 30) {
+		t.Fatalf("with 3000: capital %v, lots %+v", m.Strategy.InitialCapital, lots)
+	}
+}

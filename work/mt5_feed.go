@@ -20,7 +20,7 @@ import (
 // says otherwise. Nothing of the terminal's account is kept here: the bridge
 // has the terminal's quotes and candles only.
 
-const mt5Guide = "https://github.com/kingescaped/LVQ-Std-Chart/tree/main/tools/mt5_bridge"
+const mt5Guide = "https://github.com/kingescaped/LVQ-Studio-Chart/tree/main/tools/mt5_bridge"
 
 // mt5Feed is the feed of the MT5: markets.
 func (a *application) mt5Feed() market.MT5 {

@@ -106,6 +106,8 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	s.requests = append(s.requests, Request{Method: r.Method, Path: r.URL.Path, Query: r.URL.RawQuery, Idem: r.Header.Get("EXN-IDEMPOTENCY-KEY"), Body: body})
 	s.mu.Unlock()
 	if strings.HasSuffix(r.URL.Path, "/ws/ticks") && s.Ticks != nil {
+		// Exness names its subprotocol whether or not the client offered it.
+		w.Header().Set("Sec-WebSocket-Protocol", "exness-ws-protocol")
 		conn, err := websocket.Accept(w, r, nil)
 		if err != nil {
 			return
@@ -117,6 +119,9 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		}
 		var sub map[string]any
 		json.Unmarshal(msg, &sub)
+		// The subscription's acknowledgement: a code, but no error's name.
+		ack, _ := json.Marshal(map[string]any{"id": sub["id"], "code": 200})
+		conn.Write(r.Context(), websocket.MessageText, ack)
 		s.Ticks(conn, sub)
 		return
 	}

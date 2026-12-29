@@ -189,7 +189,8 @@ func (e Exness) Stream(ctx context.Context, symbol, interval string, fn func(bar
 	})
 }
 
-// exnessTick is a message of the ticks stream: a tick, or an error reply.
+// exnessTick is a message of the ticks stream: a tick, an error reply, or
+// the subscription's acknowledgement, which has neither a bid nor an error.
 type exnessTick struct {
 	Instrument   string  `json:"instrument"`
 	Bid          float64 `json:"bid"`
@@ -217,14 +218,18 @@ func (e Exness) ticks(ctx context.Context, codes []string, fn func(code string, 
 		return err
 	}
 	for {
-		var t exnessTick
-		if err := wsjson.Read(ctx, conn, &t); err != nil {
+		_, msg, err := conn.Read(ctx)
+		if err != nil {
 			if websocket.CloseStatus(err) == websocket.StatusNormalClosure {
 				return nil
 			}
 			return err
 		}
-		if t.Code != 0 || t.ErrorMessage != "" {
+		var t exnessTick
+		if err := json.Unmarshal(msg, &t); err != nil {
+			return fmt.Errorf("exness ticks: %w in %.160q", err, msg)
+		}
+		if t.ErrorMessage != "" { // an acknowledgement has a code too, and no name
 			return &exness.Error{Code: t.Code, Name: t.ErrorMessage, Description: t.Description}
 		}
 		if t.Instrument == "" || t.Bid <= 0 || math.IsNaN(t.Bid) {

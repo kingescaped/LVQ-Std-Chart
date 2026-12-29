@@ -46,7 +46,8 @@ type cell struct {
 	olderFails       int // how many pages in a row did not come
 	err              string
 	stream           int
-	drag             int // dragNone, dragChart…
+	streamErr        string // why it is reconnecting, "" while live or for a plain close
+	drag             int    // dragNone, dragChart…
 	dragX, dragY     float32
 	dragPane         int64  // the indicator whose pane, or its price axis, is dragged
 	sep              int    // the pane whose top line is dragged
@@ -353,7 +354,7 @@ func (a *application) joinFeed(key string) bool {
 		} else {
 			a.bars = slices.Clone(peer.live())
 		}
-		a.atStart, a.err, a.stream = peer.atStart && peer.replay.ahead == nil, peer.err, peer.stream
+		a.atStart, a.err, a.stream, a.streamErr = peer.atStart && peer.replay.ahead == nil, peer.err, peer.stream, peer.streamErr
 		a.funding, a.fundingOf = peer.funding, peer.fundingOf
 		a.loading = false
 		break

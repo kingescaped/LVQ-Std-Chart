@@ -1,6 +1,6 @@
 // Package lang says OpenBar's words in the language it shows. The code
 // writes them in Chinese, as OpenBar first spoke; en has them in English,
-// es in Spanish.
+// es in Spanish, vi in Vietnamese.
 package lang
 
 import (
@@ -16,13 +16,13 @@ type language struct {
 	words []map[string]string
 }
 
-var languages = [...]language{{"zh", nil}, {"en", []map[string]string{en}}, {"es", []map[string]string{es, en}}}
+var languages = [...]language{{"zh", nil}, {"en", []map[string]string{en}}, {"es", []map[string]string{es, en}}, {"vi", []map[string]string{vi, en}}}
 
 var shown atomic.Int32 // of languages
 
 // Set shows the language of tag, as mygo.App.Locale names it: Chinese for
 // any of Chinese ("zh-Hans", "zh-Hant") and for none, Spanish for any of
-// Spanish ("es-MX"), English for the rest.
+// Spanish ("es-MX"), Vietnamese of Vietnamese, English for the rest.
 func Set(tag string) {
 	base, _, _ := strings.Cut(tag, "-")
 	i := slices.IndexFunc(languages[:], func(l language) bool { return l.tag == base })
@@ -35,7 +35,7 @@ func Set(tag string) {
 	shown.Store(int32(i))
 }
 
-// Shown is the language OpenBar shows: "zh", "en" or "es".
+// Shown is the language OpenBar shows: "zh", "en", "es" or "vi".
 func Shown() string { return languages[shown.Load()].tag }
 
 // Chinese is whether OpenBar shows Chinese: where it does not, dates, large

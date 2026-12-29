@@ -337,7 +337,7 @@ func (a *application) legendRow(t *ui.Theme, k palette, ind *indicator, kind *in
 		if !ind.Hidden && kind.broken == "" && kind.key != "vpvr" {
 			s = a.seriesFor(ind)
 			if kind.script != nil && kind.script.IsStrategy && s != nil && s.vm != nil && s.vm.Strategy != nil {
-				a.strategyLegendPill(t, k, id, kind, a.strategyShown(ind, s.vm.Strategy))
+				a.strategyPills(t, k, ind, kind)
 			}
 		}
 		// Why the script stopped on the chart's data and inputs as they are
@@ -440,14 +440,18 @@ func (a *application) legendRow(t *ui.Theme, k palette, ind *indicator, kind *in
 			// Skip na plots so SuperTrend's inactive 上升/下降趋势 (and the like)
 			// do not show as "—" beside the name; keep plot titles when the kind
 			// has more than one visible series.
+			live := a.hidesSimulated(ind, kind)
+			skip := func(j int) bool {
+				return live && simulatedPlot(kind.script.Plots[j]) || plotNotIn(ind, kind, s, j, pine.DisplayStatusLine)
+			}
 			named := 0
 			for j := range kind.plots {
-				if !plotNotIn(ind, kind, s, j, pine.DisplayStatusLine) {
+				if !skip(j) {
 					named++
 				}
 			}
 			for j, pl := range kind.plots {
-				if plotNotIn(ind, kind, s, j, pine.DisplayStatusLine) {
+				if skip(j) {
 					continue
 				}
 				off := ind.shift()
@@ -1280,13 +1284,18 @@ func (a *application) indicatorDialog(t *ui.Theme, k palette) {
 func (a *application) indicatorInputsPage(t *ui.Theme, kind *indKind, ind *indicator, id string) {
 	group := "\x00" // the one headed last, none yet
 	hasParams := false
-	for _, line := range paramLines(kind.params) {
+	lines := gatherGroups(kind.params, paramLines(kind.params))
+	for n, line := range lines {
 		hasParams = true
-		if g := kind.params[line[0]].group; g != group {
+		g := kind.params[line[0]].group
+		if g != group {
 			section(t, cmp.Or(g, "参数"))
 			group = g
 		}
 		a.paramRow(kind, ind, id, line)
+		if n+1 == len(lines) || kind.params[lines[n+1][0]].group != g {
+			a.liveInputs(t, ind, g)
+		}
 	}
 	if kind.source || kind.offset {
 		section(t, "数据")
@@ -1798,6 +1807,24 @@ func paramLines(params []paramDef) [][]int {
 	return lines
 }
 
+// gatherGroups puts the lines of a named group together where it begins: a
+// script adds an input last, for the saved ones to keep their places.
+func gatherGroups(params []paramDef, lines [][]int) [][]int {
+	var out [][]int
+	for _, line := range lines {
+		at := len(out)
+		if g := params[line[0]].group; g != "" {
+			for i, l := range out {
+				if params[l[0]].group == g {
+					at = i + 1
+				}
+			}
+		}
+		out = slices.Insert(out, at, line)
+	}
+	return out
+}
+
 // paramRow is a line of the settings' inputs: the first one's name, then
 // the controls, each but the first after its own name.
 func (a *application) paramRow(kind *indKind, ind *indicator, id string, line []int) {
@@ -1836,6 +1863,31 @@ func (a *application) paramRow(kind *indKind, ind *indicator, id string, line []
 				})
 			}
 		})
+	})
+}
+
+// liveInputs are the rows of group's values the script works out from the
+// inputs above them, to be seen and not set: they follow those as they are
+// typed.
+func (a *application) liveInputs(t *ui.Theme, ind *indicator, group string) {
+	owner := a.cell
+	ui.Dynamic(func() {
+		owner.dataRevision.Get()
+		var fixed []pine.FixedInput
+		a.on(owner, func() {
+			if s := a.seriesFor(ind); s != nil && s.vm != nil && s.vm.Err == nil {
+				fixed = s.vm.FixedInputs()
+			}
+		})
+		for _, in := range fixed {
+			if !in.Live || in.Group != group {
+				continue
+			}
+			row(in.Title, func() {
+				ui.Text(in.Fixed).Style(mygostyle.FontSize(13), mygostyle.FontWeight(600), mygostyle.TextColor(t.Text), mygostyle.FontFeatures("tnum"))
+				paramTip(paramDef{name: in.Title, tip: in.Tooltip})
+			})
+		}
 	})
 }
 

@@ -5,8 +5,10 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"math"
 	"net/url"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -116,6 +118,10 @@ func (c *Client) exnessBalances(ctx context.Context) ([]Balance, error) {
 	if err != nil {
 		return nil, err
 	}
+	return exnessBalanceRows(acct, s), nil
+}
+
+func exnessBalanceRows(acct exnessAccount, s exnessSnapshot) []Balance {
 	st := s.AccountState
 	cur := acct.Settings.Currency
 	free, ok := subtractDecimal(st.Equity, st.UsedMargin)
@@ -125,7 +131,99 @@ func (c *Client) exnessBalances(ctx context.Context) ([]Balance, error) {
 	return []Balance{
 		{Asset: cur, Total: st.Equity, Free: free, Locked: st.UsedMargin},
 		{Asset: cur + " balance", Total: st.Balance, Free: st.Balance, Locked: "0"},
-	}, nil
+	}
+}
+
+// ExnessState is an Exness account as one snapshot has it, so its positions
+// and the orders protecting them belong together.
+type ExnessState struct {
+	Balances  []Balance
+	Positions []Position
+	Orders    []Order
+	Leverages []LeverageSetting
+}
+
+// ExnessState reads the account in two requests, where Balances, Positions,
+// Orders and AccountLeverages ask for the same two over and over.
+func (c *Client) ExnessState(ctx context.Context) (ExnessState, error) {
+	acct, err := c.exnessAccount(ctx)
+	if err != nil {
+		return ExnessState{}, err
+	}
+	s, err := c.exnessSnapshot(ctx)
+	if err != nil {
+		return ExnessState{}, err
+	}
+	return ExnessState{exnessBalanceRows(acct, s), exnessOpenPositions(s, ""), exnessOpenOrders(s, ""), exnessLeverageOf(acct, "")}, nil
+}
+
+// ExnessRules are how an instrument's orders have to be written, and what a
+// lot of it is.
+type ExnessRules struct {
+	ContractSize                     float64
+	VolumeMin, VolumeMax, VolumeStep float64
+	PointDigits                      int
+	Quote                            string // the currency its prices are in
+}
+
+func (c *Client) ExnessRules(ctx context.Context, symbol string) (ExnessRules, error) {
+	api := c.exness()
+	body, err := api.Do(ctx, "GET", api.Account("/v1/configuration", "/instruments/"+url.PathEscape(symbol)+"/conditions"), nil, "")
+	if err != nil {
+		return ExnessRules{}, err
+	}
+	var got struct {
+		ContractSize  string `json:"contract_size"`
+		VolumeMin     string `json:"volume_min"`
+		VolumeMax     string `json:"volume_max"`
+		VolumeStep    string `json:"volume_step"`
+		PointDigits   *int   `json:"point_digits"`
+		QuoteCurrency string `json:"quote_currency"`
+	}
+	r := ExnessRules{}
+	bad := json.Unmarshal(body, &got) != nil || got.PointDigits == nil || got.QuoteCurrency == ""
+	for _, f := range []struct {
+		text string
+		to   *float64
+	}{{got.ContractSize, &r.ContractSize}, {got.VolumeMin, &r.VolumeMin}, {got.VolumeMax, &r.VolumeMax}, {got.VolumeStep, &r.VolumeStep}} {
+		v, err := strconv.ParseFloat(f.text, 64)
+		bad = bad || err != nil || !(v > 0)
+		*f.to = v
+	}
+	if bad {
+		return ExnessRules{}, errors.New(lang.F("Exness 没有给出 %s 完整的手数规则", symbol))
+	}
+	r.PointDigits, r.Quote = *got.PointDigits, got.QuoteCurrency
+	return r, nil
+}
+
+// LotUnits is how much the account gains, in its own currency, when the price
+// goes up by 1 on one lot bought: the units one lot trades. A cent account
+// counts in hundredths of a dollar.
+func (r ExnessRules) LotUnits(account string) (float64, bool) {
+	switch {
+	case r.Quote == account:
+		return r.ContractSize, true
+	case r.Quote == "USD" && account == "USC":
+		return r.ContractSize * 100, true
+	}
+	return 0, false
+}
+
+// Volume is lots rounded down to one the instrument takes; "" below its
+// smallest.
+func (r ExnessRules) Volume(lots float64) string {
+	lots = min(lots, r.VolumeMax)
+	steps := math.Floor((lots-r.VolumeMin)/r.VolumeStep + 1e-6)
+	if !(steps >= 0) {
+		return ""
+	}
+	return FormatQty(r.VolumeMin+steps*r.VolumeStep, r.VolumeStep)
+}
+
+// Price is v with no more digits than the instrument's prices have.
+func (r ExnessRules) Price(v float64) string {
+	return strconv.FormatFloat(v, 'f', r.PointDigits, 64)
 }
 
 func exnessSide(direction string) string {
@@ -165,6 +263,10 @@ func (c *Client) exnessOrders(ctx context.Context, symbol string, history bool) 
 	if err != nil {
 		return nil, err
 	}
+	return exnessOpenOrders(s, symbol), nil
+}
+
+func exnessOpenOrders(s exnessSnapshot, symbol string) []Order {
 	byID := map[string]exnessPosition{}
 	for _, p := range s.Positions {
 		byID[p.PositionID] = p
@@ -181,11 +283,11 @@ func (c *Client) exnessOrders(ctx context.Context, symbol string, history bool) 
 		}
 		out = append(out, exnessOrderOf(o, byID))
 	}
-	return out, nil
+	return out
 }
 
 func exnessOrderOf(o exnessOrder, positions map[string]exnessPosition) Order {
-	out := Order{ID: o.OrderID, Symbol: o.Instrument, Side: o.Direction, Type: o.OrderType, Amount: o.Volume, Price: o.Price, Status: o.State, Time: firstNonEmpty(o.UpdateTime, o.CreateTime)}
+	out := Order{ID: o.OrderID, PositionID: o.PositionID, Symbol: o.Instrument, Side: o.Direction, Type: o.OrderType, Amount: o.Volume, Price: o.Price, Status: o.State, Time: firstNonEmpty(o.UpdateTime, o.CreateTime)}
 	if o.StopLossPrice != nil {
 		out.StopLoss = *o.StopLossPrice
 	}
@@ -232,6 +334,58 @@ func (c *Client) exnessHistory(ctx context.Context, symbol string) ([]Order, err
 	out := []Order{}
 	for _, it := range got.Items {
 		out = append(out, exnessOrderOf(it.Order, nil))
+	}
+	return out, nil
+}
+
+// Deal is a fill of an Exness account, or money it took or gave.
+type Deal struct {
+	ID         string                  `json:"deal_id"`
+	PositionID string                  `json:"position_id"`
+	Type       string                  `json:"type"` // "open", "close", "balance" and others
+	Volume     string                  `json:"volume"`
+	Price      string                  `json:"price"`
+	Commission string                  `json:"commission"`
+	Time       string                  `json:"create_time"`
+	Profit     struct{ Amount string } `json:"profit"`
+}
+
+// exnessHistoryRange is the most one request asks the history for.
+const exnessHistoryRange = 7 * 24 * time.Hour
+
+// ExnessDeals are symbol's deals from from to now, oldest first.
+func (c *Client) ExnessDeals(ctx context.Context, symbol string, from, now time.Time) ([]Deal, error) {
+	api := c.exness()
+	stamp := func(t time.Time) string { return t.UTC().Format("2006-01-02T15:04:05Z") }
+	out := []Deal{}
+	for ; from.Before(now); from = from.Add(exnessHistoryRange) {
+		q := url.Values{"from": {stamp(from)}, "instrument": {symbol}, "limit": {"200"}}
+		if to := from.Add(exnessHistoryRange); to.Before(now) {
+			q.Set("to", stamp(to))
+		}
+		for {
+			body, err := api.Do(ctx, "GET", api.Account("/v1/history", "/deals?"+q.Encode()), nil, "")
+			if err != nil {
+				return nil, err
+			}
+			var got struct {
+				Items []struct {
+					Deal Deal `json:"deal"`
+				} `json:"items"`
+				Next string `json:"next_cursor"`
+				More *bool  `json:"has_more"`
+			}
+			if err := json.Unmarshal(body, &got); err != nil {
+				return nil, errors.New(lang.T("Exness 返回的成交记录无法解析"))
+			}
+			for _, it := range got.Items {
+				out = append(out, it.Deal)
+			}
+			if got.Next == "" || got.More != nil && !*got.More {
+				break
+			}
+			q = url.Values{"cursor": {got.Next}, "limit": {"200"}}
+		}
 	}
 	return out, nil
 }
@@ -403,9 +557,13 @@ func (c *Client) exnessLeverages(ctx context.Context, symbol string) ([]Leverage
 	if err != nil {
 		return nil, err
 	}
+	return exnessLeverageOf(acct, symbol), nil
+}
+
+func exnessLeverageOf(acct exnessAccount, symbol string) []LeverageSetting {
 	lev := acct.Settings.Leverage
 	if _, after, ok := strings.Cut(lev, ":"); ok { // "1:2000"
 		lev = after
 	}
-	return appendLeverage(nil, cmp.Or(symbol, "*"), "cross", "net", lev), nil
+	return appendLeverage(nil, cmp.Or(symbol, "*"), "cross", "net", lev)
 }

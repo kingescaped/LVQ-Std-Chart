@@ -1,8 +1,12 @@
 package main
 
 import (
+	"fmt"
 	"image/color"
 	"math"
+	"path/filepath"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -10,6 +14,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"candle/lang"
+	"candle/pine"
 )
 
 func findBounds(t *testing.T, tt *ui.Tester, label string) ui.Rect {
@@ -31,7 +36,7 @@ func TestTradingDialogsScrollAtSmallHeight(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			a := testApp()
 			a.bars = readmeBars(400, 3_600_000)
-			panelLabel, tradeLabel, footerLabel := "策略回测", "跳转到第 1 笔交易", "参数设置"
+			panelLabel, tradeLabel, footerLabel := "策略回测", "", "参数设置"
 			if name == "strategy" {
 				kind, _ := kindOf("strat_ma_cross")
 				a.addIndicator(kind)
@@ -47,6 +52,10 @@ func TestTradingDialogsScrollAtSmallHeight(t *testing.T) {
 			tt.Resize(1320, 472) // 440, and the strip of tabs above
 			tt.Frame()
 			tt.Frame()
+			if name == "strategy" { // the newest trade is the list's first
+				trades := a.activeStrategyResult().res.Trades
+				tradeLabel = lang.F("跳转到第 %d 笔交易", trades[len(trades)-1].ID)
+			}
 			panel := findBounds(t, tt, panelLabel)
 			footer := findBounds(t, tt, footerLabel)
 			if panel.H > 424 || !containsBounds(panel, footer) {
@@ -167,8 +176,9 @@ func TestStrategyTesterUI(t *testing.T) {
 		t.Fatal("clicking legend return pill did not open Strategy Tester")
 	}
 
-	// Verify all 8 KPI cards, equity curve canvas pixels, and trade rows.
-	for _, want := range []string{"策略回测", "净利润", "胜率", "盈亏比", "最大回撤", "夏普比率", "总成交", "平均盈利", "平均亏损", "资金曲线与回撤", "成交明细", "回测区间", "最近30天", "最近60天", "最近180天", "最近1年", "开始日期", "结束日期", "时间", "方向", "信号", "开仓价", "平仓价", "收益率", "净盈亏", strategyTradeTime(res.Trades[0], time.Local), a.commaPrice(a.symbol, res.Trades[0].Entry)} {
+	// Verify all 8 KPI cards, equity curve canvas pixels, and trade rows, newest first.
+	newest := res.Trades[len(res.Trades)-1]
+	for _, want := range []string{"策略回测", "净利润", "胜率", "盈亏比", "最大回撤", "夏普比率", "总成交", "平均盈利", "平均亏损", "资金曲线与回撤", "成交明细", "回测区间", "最近30天", "最近60天", "最近180天", "最近1年", "开始日期", "结束日期", "时间", "方向", "信号", "开仓价", "平仓价", "收益率", "净盈亏", strategyTradeTime(newest, time.Local), a.commaPrice(a.symbol, newest.Entry)} {
 		if !tt.HasText(want) {
 			t.Errorf("Strategy Tester modal missing %q in %v", want, tt.Texts())
 		}
@@ -205,14 +215,13 @@ func TestStrategyTesterUI(t *testing.T) {
 	shot(t, tt, "strategy-tester-dark")
 
 	// 4. Clicking a trade row jumps the chart view to that trade's EntryBar and closes the dialog.
-	firstTrade := res.Trades[0]
-	click(t, tt, "跳转到第 1 笔交易")
+	click(t, tt, lang.F("跳转到第 %d 笔交易", newest.ID))
 	if a.stratOpen {
 		t.Fatal("clicking trade row did not close Strategy Tester")
 	}
 	centerBar := a.view.index(a.plotW/2, a.plotW, len(a.bars))
-	if math.Abs(float64(centerBar)-float64(firstTrade.EntryBar)) > 2.5 {
-		t.Fatalf("chart did not jump to trade #1 entry bar %d: centerBar=%.1f", firstTrade.EntryBar, centerBar)
+	if math.Abs(float64(centerBar)-float64(newest.EntryBar)) > 2.5 {
+		t.Fatalf("chart did not jump to the newest trade's entry bar %d: centerBar=%.1f", newest.EntryBar, centerBar)
 	}
 
 	// 5. Verify multi-strategy tab switching works.
@@ -290,13 +299,13 @@ func TestStrategySuperTrendEndToEnd(t *testing.T) {
 	}
 
 	// 2. Verify Strategy Tester modal renders KPI cards, equity curve pixels, and SuperTrend trade rows.
-	firstTrade := res.Trades[0]
+	newest := res.Trades[len(res.Trades)-1]
 	for _, want := range []string{
 		"策略回测", "净利润", "胜率", "盈亏比", "最大回撤", "夏普比率", "总成交", "平均盈利", "平均亏损",
 		"资金曲线与回撤", "成交明细",
-		strategySignalText(firstTrade),
-		a.commaPrice(a.symbol, firstTrade.Entry),
-		a.commaPrice(a.symbol, firstTrade.Exit),
+		strategySignalText(newest),
+		a.commaPrice(a.symbol, newest.Entry),
+		a.commaPrice(a.symbol, newest.Exit),
 	} {
 		if !tt.HasText(want) {
 			t.Errorf("SuperTrend Strategy Tester missing %q in %v", want, tt.Texts())
@@ -315,14 +324,14 @@ func TestStrategySuperTrendEndToEnd(t *testing.T) {
 		t.Fatalf("expected colored equity curve for SuperTrend, found only %d pixels", px)
 	}
 
-	// 3. Click first trade row to jump the chart to its EntryBar and close the modal.
-	click(t, tt, "跳转到第 1 笔交易")
+	// 3. Click the newest trade's row to jump the chart to its EntryBar and close the modal.
+	click(t, tt, lang.F("跳转到第 %d 笔交易", newest.ID))
 	if a.stratOpen {
 		t.Fatal("clicking SuperTrend trade row did not close Strategy Tester")
 	}
 	centerBar := a.view.index(a.plotW/2, a.plotW, len(a.bars))
-	if math.Abs(float64(centerBar)-float64(firstTrade.EntryBar)) > 2.5 {
-		t.Fatalf("chart did not jump to SuperTrend trade #1 entry bar %d: centerBar=%.1f", firstTrade.EntryBar, centerBar)
+	if math.Abs(float64(centerBar)-float64(newest.EntryBar)) > 2.5 {
+		t.Fatalf("chart did not jump to the newest SuperTrend trade's entry bar %d: centerBar=%.1f", newest.EntryBar, centerBar)
 	}
 
 	// 4. Verify chart legend displays the SuperTrend backtest return pill.
@@ -414,8 +423,8 @@ func TestStrategyReportUsesChartZone(t *testing.T) {
 			t.Fatal("no trades to tell the time of")
 		}
 		at := func(ms int64, layout string) string { return time.UnixMilli(ms).In(loc).Format(layout) }
-		tr := res.Trades[0]
-		if want := at(tr.EntryTime, "2006-01-02 15:04"); !tt.HasExactText(want) {
+		tr, newest := res.Trades[0], res.Trades[len(res.Trades)-1] // the workbook goes from the oldest, the list from the newest
+		if want := at(newest.EntryTime, "2006-01-02 15:04"); !tt.HasExactText(want) {
 			t.Errorf("%s: the trade list has no %q in %q", zone, want, tt.Texts())
 		}
 		if want := at(a.bars[len(a.bars)-1].T, strategyDateLayout); a.stratRange.To != want {
@@ -494,5 +503,149 @@ func TestStrategyPickerSwitchBacktest(t *testing.T) {
 	}
 	if len(a.indicators) != 2 {
 		t.Fatalf("switching added a duplicate: %+v", a.indicators)
+	}
+}
+
+// A capital typed in the strategy's settings is what its report starts from:
+// the head, the result and the exported inputs, before its first trade too.
+func TestStrategyReportCapitalInput(t *testing.T) {
+	a := savedApp(t)
+	dir := t.TempDir()
+	write(t, filepath.Join(dir, "cap.pine"), `//@version=6
+strategy("Cap", initial_capital = input.float(1000, "Capital"), default_qty_type = strategy.fixed)
+if bar_index == 5
+    strategy.entry("L", strategy.long)
+if bar_index == 9
+    strategy.close_all()
+`)
+	files, _ := readScripts(dir, nil)
+	a.takeScripts(files, true)
+	a.bars = readmeBars(40, 3_600_000)
+	a.addIndicator(customs["pine:cap"])
+	ind := findInd(a, "pine:cap")
+	tt := newTester(a, true)
+	for _, c := range []struct {
+		capital float64
+		text    string
+	}{{1000, "$1,000"}, {250, "$250"}} {
+		a.stratOpen = false // as the settings close it
+		a.publishUI()
+		tt.Frame()
+		ind.Params[0] = c.capital
+		a.stratID, a.stratOpen = ind.ID, true
+		a.refreshIndicator()
+		a.publishUI()
+		tt.Frame()
+		tt.Frame()
+		if want := lang.F("初始资金 %s · 手续费 %s", c.text, "0%"); !slices.ContainsFunc(tt.Texts(), func(s string) bool { return strings.Contains(s, want) }) {
+			t.Errorf("no %q in %q", want, tt.Texts())
+		}
+		r := a.activeStrategyResult()
+		if r.res.InitialCapital != c.capital || len(r.res.Trades) != 1 || math.Abs(r.res.NetProfitPct-r.res.NetProfit/c.capital*100) > 1e-9 {
+			t.Errorf("capital %v: %+v", c.capital, r.res)
+		}
+	}
+}
+
+// A value a script works out from its inputs is a row of their group in the
+// settings, after them, with one the script adds last too: it follows them and
+// has no control of its own. A fixed text stays out.
+func TestSettingsShowLiveInput(t *testing.T) {
+	a := savedApp(t)
+	dir := t.TempDir()
+	write(t, filepath.Join(dir, "size.pine"), `//@version=6
+strategy("Size", initial_capital = input.float(1000, "Capital", group = "Money"), default_qty_type = strategy.fixed)
+risk = input.float(10, "Risk", group = "Money")
+other = input.int(3, "Other", group = "Rest")
+input.text_area("only a note", "Note", group = "Money")
+input.text_area(str.tostring(strategy.initial_capital * risk / 100) + " lots", "Volume", group = "Money")
+late = input.bool(true, "Late", group = "Money")
+plot(close)
+`)
+	files, _ := readScripts(dir, nil)
+	a.takeScripts(files, true)
+	a.bars = readmeBars(40, 3_600_000)
+	a.addIndicator(customs["pine:size"])
+	ind := findInd(a, "pine:size")
+	tt := newTester(a, true)
+	a.openIndicator(ind.ID)
+	tt.Frame()
+	tt.Frame()
+	if !tt.HasText("100 lots") || tt.HasText("only a note") {
+		t.Fatalf("texts %q", tt.Texts())
+	}
+	risk, late, volume, other := findBounds(t, tt, "Risk"), findBounds(t, tt, "Late"), findBounds(t, tt, "Volume"), findBounds(t, tt, "Other")
+	if risk.Y >= late.Y || late.Y >= volume.Y || volume.Y >= other.Y {
+		t.Errorf("want Risk %v, Late %v, Volume %v and Other %v down the page", risk.Y, late.Y, volume.Y, other.Y)
+	}
+	for _, e := range tt.AccessAll() {
+		if e.Focusable && strings.Contains(e.Name, "Volume") {
+			t.Errorf("Volume can be set: %+v", e)
+		}
+	}
+	ind.Params[0], ind.Params[1] = 500, 20
+	a.refreshIndicator()
+	tt.Frame()
+	tt.Frame()
+	if !tt.HasText("100 lots") {
+		t.Errorf("500 at 20%%: texts %q", tt.Texts())
+	}
+	ind.Params[1] = 4
+	a.refreshIndicator()
+	tt.Frame()
+	tt.Frame()
+	if !tt.HasText("20 lots") || tt.HasText("100 lots") {
+		t.Errorf("500 at 4%%: texts %q", tt.Texts())
+	}
+}
+
+// Over the report's equity curve the pointer reads the account on the bar
+// under it, which a curve of more bars than pixels still finds.
+func TestStrategyCurveHover(t *testing.T) {
+	for _, c := range []struct{ i, points, n, want int }{{0, 5, 5, 0}, {4, 5, 5, 4}, {0, 4, 10, 1}, {3, 4, 10, 9}, {699, 700, 1000, 999}} {
+		if got := strategyCurveBar(c.i, c.points, c.n); got != c.want {
+			t.Errorf("point %d of %d over %d bars is bar %d, want %d", c.i, c.points, c.n, got, c.want)
+		}
+	}
+	bars := readmeBars(6, 3_600_000)
+	res := &pine.StrategyResult{InitialCapital: 100, FirstBar: 2, EquityCurve: []float64{100, 150.5, 120.4, 90}}
+	when, equity, under := strategyCurveTip(res, bars, 2, 20, time.UTC)
+	if when != time.UnixMilli(bars[4].T).UTC().Format("2006-01-02 15:04") || equity != lang.F("账户权益 %s", "$120.40")+" (+20.4%)" || under != lang.F("回撤 %s", "-20.0%") {
+		t.Errorf("read %q, %q, %q", when, equity, under)
+	}
+
+	t.Cleanup(func() { lang.Set("") })
+	lang.Set("vi")
+	a := testApp()
+	a.bars = readmeBars(400, 3_600_000)
+	a.addIndicator(kindOfMust(t, "strat_ma_cross"))
+	a.stratID, a.stratOpen = a.indicators[0].ID, true
+	tt := newTester(a, true)
+	tt.Frame()
+	tt.Frame()
+	var box ui.Rect
+	for _, e := range tt.AccessAll() { // the curve, not the title over it
+		if e.Name == "Đường vốn và drawdown" && e.Bounds.H > 100 {
+			box = e.Bounds
+		}
+	}
+	if box.H == 0 {
+		t.Fatal("no equity curve")
+	}
+	label := func(p color.RGBA) bool { return near8(p, chartPalette(true, &a.set.Chart).label, 1) }
+	count := func() int { return countPixels(tt.Image(), box, label) }
+	before := count()
+	for _, at := range []float32{0.3, 0.88} { // the second has no room at its right
+		tt.MoveTo(ui.Point{X: box.X + box.W*at, Y: box.Y + box.H/2})
+		tt.Frame()
+		if shown := count(); shown < before+2000 {
+			t.Errorf("at %v of the curve %d pixels of its label, %d without", at, shown, before)
+		}
+		shot(t, tt, fmt.Sprintf("strategy-curve-hover-%v", at))
+	}
+	tt.MoveTo(ui.Point{X: box.X + 40, Y: box.Y - 60})
+	tt.Frame()
+	if after := count(); after != before {
+		t.Errorf("the label stays once the pointer leaves: %d pixels, %d before", after, before)
 	}
 }
